@@ -9,26 +9,30 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    accent: '#F25C54',
-    accentSoft: '#FDE8E6',
-    onAccent: '#ffffff',
-    border: '#E4E4E9',
+    text: '#191F28',
+    background: '#F2F4F6',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E5E8EB',
+    textSecondary: '#8B95A1',
+    accent: '#FF4D6D',
+    accentSoft: '#FFF0F3',
+    onAccent: '#FFFFFF',
+    border: '#EEF0F3',
+    gradientStart: '#FF4D6D',
+    gradientEnd: '#FF8E53',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-    accent: '#FF7A72',
-    accentSoft: '#3A1F1E',
-    onAccent: '#ffffff',
-    border: '#2E3135',
+    text: '#F2F4F6',
+    background: '#101013',
+    backgroundElement: '#1C1C21',
+    backgroundSelected: '#2C2C35',
+    textSecondary: '#8B95A1',
+    accent: '#FF5C7A',
+    accentSoft: '#3A1A22',
+    onAccent: '#FFFFFF',
+    border: '#2C2C35',
+    gradientStart: '#E8435F',
+    gradientEnd: '#F07A45',
   },
 } as const;
 
@@ -58,6 +62,12 @@ export const Fonts = Platform.select({
     mono: 'var(--font-mono)',
   },
 });
+
+export const Radius = {
+  card: 20,
+  pill: 999,
+  input: 14,
+} as const;
 
 export const Spacing = {
   half: 2,

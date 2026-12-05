@@ -1,13 +1,11 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { BirthdayRow, Button, Screen } from '@/components/ui';
+import { BirthdayList, EmptyState, IconButton, Screen, SectionHeader } from '@/components/ui';
 import { useBirthdays } from '@/context/birthdays';
 import { sortByUpcoming } from '@/lib/birthday';
 
-/** 다가오는 순서대로, 양력 월별로 묶어 보여준다. */
+/** 다가오는 순서대로, 양력 월별로 묶어 보여준다. 음력은 올해 양력 날짜 기준. */
 export default function CalendarScreen() {
   const { birthdays } = useBirthdays();
   const groups = useMemo(() => {
@@ -19,23 +17,35 @@ export default function CalendarScreen() {
     }
     return [...map.entries()];
   }, [birthdays]);
+  const add = () => router.push('/birthday');
 
   return (
-    <Screen title="생일 모음" subtitle={`등록한 생일 ${birthdays.length}개 · 음력은 올해 양력 날짜로 보여요`}>
+    <Screen
+      eyebrow={`등록한 생일 ${birthdays.length}명`}
+      title="생일 모음"
+      right={<IconButton ios="plus" md="add" label="생일 추가" onPress={add} />}>
       {groups.length === 0 ? (
-        <ThemedText themeColor="textSecondary">등록한 생일이 없어요.</ThemedText>
+        <EmptyState
+          ios="calendar"
+          md="calendar_month"
+          title="등록한 생일이 없어요"
+          description="가족, 친구의 생일을 등록하면 달별로 모아 보여 드려요."
+          action="생일 추가"
+          onAction={add}
+        />
       ) : null}
       {groups.map(([month, items]) => (
-        <View key={month}>
-          <ThemedText type="smallBold" themeColor="accent">
-            {month}
-          </ThemedText>
-          {items.map(({ birthday, occurrence }) => (
-            <BirthdayRow key={birthday.id} birthday={birthday} occurrence={occurrence} />
-          ))}
-        </View>
+        <SectionGroup key={month} month={month} items={items} />
       ))}
-      <Button label="+ 생일 추가" onPress={() => router.push('/birthday')} />
     </Screen>
+  );
+}
+
+function SectionGroup({ month, items }: { month: string; items: ReturnType<typeof sortByUpcoming> }) {
+  return (
+    <>
+      <SectionHeader title={month} action={`${items.length}명`} />
+      <BirthdayList items={items} />
+    </>
   );
 }

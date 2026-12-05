@@ -1,18 +1,28 @@
 import { router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, Screen } from '@/components/ui';
+import { Avatar, Card, EmptyState, GradientCard, Icon, Pill, Screen, SectionHeader, textStyles } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
 import { useBirthdays } from '@/context/birthdays';
+import { useTheme } from '@/hooks/use-theme';
 
 /** 같은 날 태어난 사람들의 공간. 회원 간 연결은 서버 연결(4단계) 뒤에 열린다. */
 export default function LoungeScreen() {
+  const theme = useTheme();
   const { profile, birthdays } = useBirthdays();
 
   if (!profile) {
     return (
-      <Screen title="생일 라운지" subtitle="나와 생일이 같은 사람들이 모이는 곳">
-        <ThemedText themeColor="textSecondary">내 생일을 먼저 등록하면 라운지에 들어갈 수 있어요.</ThemedText>
-        <Button label="내 생일 등록하기" onPress={() => router.push({ pathname: '/birthday', params: { me: '1' } })} />
+      <Screen eyebrow="나와 생일이 같은 사람들" title="생일 라운지">
+        <EmptyState
+          ios="person.3.fill"
+          md="groups"
+          title="내 생일을 먼저 알려 주세요"
+          description="같은 날 태어난 사람들이 모인 라운지로 안내해 드려요."
+          action="내 생일 등록하기"
+          onAction={() => router.push({ pathname: '/birthday', params: { me: '1' } })}
+        />
       </Screen>
     );
   }
@@ -23,19 +33,45 @@ export default function LoungeScreen() {
   const label = `${profile.calendar === 'lunar' ? '음력 ' : ''}${profile.month}월 ${profile.day}일`;
 
   return (
-    <Screen title={`${label}생 라운지`} subtitle="나와 생일이 같은 사람들이 모이는 곳">
-      <Card accent>
-        <ThemedText type="smallBold">곧 열려요</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          회원 가입과 서버가 연결되면 {label}에 태어난 다른 회원들과 축하를 나눌 수 있어요.
-        </ThemedText>
+    <Screen eyebrow="나와 생일이 같은 사람들" title="생일 라운지">
+      <GradientCard>
+        <Text style={textStyles.heroLabel}>내 라운지</Text>
+        <Text style={textStyles.heroTitle}>{label}생 모임</Text>
+        <Text style={textStyles.heroSub}>전국의 같은 생일 친구들과 축하를 나눠요</Text>
+      </GradientCard>
+
+      <Card style={styles.soon}>
+        <Icon ios="sparkles" md="celebration" size={22} color={theme.accent} />
+        <View style={styles.flex}>
+          <Text style={[styles.soonTitle, { color: theme.text }]}>라운지는 곧 열려요</Text>
+          <ThemedText type="small" themeColor="textSecondary">
+            회원 가입이 열리면 같은 날 태어난 회원들을 만날 수 있어요.
+          </ThemedText>
+        </View>
+        <Pill label="준비 중" />
       </Card>
-      <ThemedText type="smallBold">내 목록에서 생일이 같은 사람</ThemedText>
+
+      <SectionHeader title="내 목록 속 생일 친구" />
       {sameDay.length === 0 ? (
-        <ThemedText themeColor="textSecondary">아직 없어요.</ThemedText>
+        <EmptyState ios="person.2" md="group" title="아직 없어요" description={`${label}에 태어난 사람을 등록하면 여기에 보여요.`} />
       ) : (
-        sameDay.map((b) => <ThemedText key={b.id}>{b.name}</ThemedText>)
+        <Card>
+          {sameDay.map((b) => (
+            <View key={b.id} style={styles.friend}>
+              <Avatar name={b.name} size={36} />
+              <Text style={[styles.friendName, { color: theme.text }]}>{b.name}</Text>
+            </View>
+          ))}
+        </Card>
       )}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  soon: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  soonTitle: { fontSize: 16, fontWeight: '700' },
+  friend: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingVertical: Spacing.one },
+  friendName: { fontSize: 16, fontWeight: '600' },
+});
