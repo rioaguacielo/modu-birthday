@@ -1,9 +1,10 @@
 {
-  "name": "app",
+  "name": "modu-birthday",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.1.0",
+    "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
@@ -17,6 +18,7 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "korean-lunar-calendar": "^0.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -33,11 +35,12 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/lib/*.test.ts"
   },
   "private": true
 }
