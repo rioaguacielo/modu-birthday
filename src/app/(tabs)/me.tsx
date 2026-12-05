@@ -7,6 +7,8 @@ import { Spacing } from '@/constants/theme';
 import { useBirthdays } from '@/context/birthdays';
 import { useTheme } from '@/hooks/use-theme';
 import { dDayLabel, formatBirthday, formatSolarDate, nextOccurrence } from '@/lib/birthday';
+import { animalOf, daysAlive, zodiacOfBirthday } from '@/lib/fun';
+import { shareMyBirthday } from '@/lib/share';
 
 export default function MeScreen() {
   const theme = useTheme();
@@ -29,9 +31,18 @@ export default function MeScreen() {
   }
 
   const occ = nextOccurrence(profile);
+  const zodiac = zodiacOfBirthday(profile);
+  const animal = animalOf(profile);
+  const alive = daysAlive(profile);
+  const facts = [
+    zodiac && { emoji: zodiac.emoji, value: zodiac.name, label: '별자리' },
+    animal && { emoji: animal.emoji, value: `${animal.name}띠`, label: '띠' },
+    alive && { emoji: '🌱', value: `${alive.toLocaleString('ko-KR')}일째`, label: '태어난 지' },
+  ].filter((f): f is { emoji: string; value: string; label: string } => !!f);
+
   return (
     <Screen eyebrow="나만의 생일 페이지" title="내 미니홈">
-      <GradientCard>
+      <GradientCard deco="🥳">
         <View style={styles.profileTop}>
           <View style={styles.bigAvatar}>
             <Text style={styles.bigAvatarText}>{profile.name.charAt(0)}</Text>
@@ -51,6 +62,27 @@ export default function MeScreen() {
           </View>
         ) : null}
       </GradientCard>
+
+      <View style={styles.facts}>
+        {facts.map((f) => (
+          <Card key={f.label} style={styles.fact}>
+            <Text style={styles.factEmoji}>{f.emoji}</Text>
+            <Text style={[styles.factValue, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit>
+              {f.value}
+            </Text>
+            <ThemedText type="small" themeColor="textSecondary">
+              {f.label}
+            </ThemedText>
+          </Card>
+        ))}
+      </View>
+      {!profile.year ? (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.factHint}>
+          출생 연도를 넣으면 띠와 태어난 지 며칠째인지도 알려 드려요.
+        </ThemedText>
+      ) : null}
+
+      <Button label="📣 내 생일 친구들에게 알리기" onPress={() => shareMyBirthday(profile).catch(() => {})} />
 
       <Feature
         ios="text.bubble.fill"
@@ -97,12 +129,17 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: 'rgba(255,255,255,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bigAvatarText: { color: '#FFFFFF', fontSize: 24, fontWeight: '800' },
+  bigAvatarText: { color: '#14200A', fontSize: 24, fontWeight: '800' },
   dday: { marginTop: Spacing.three },
+  facts: { flexDirection: 'row', gap: Spacing.two },
+  fact: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: Spacing.three },
+  factEmoji: { fontSize: 28 },
+  factValue: { fontSize: 15, fontWeight: '800' },
+  factHint: { textAlign: 'center' },
   feature: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   featureIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   featureTitle: { fontSize: 16, fontWeight: '700' },

@@ -6,6 +6,7 @@ import { Avatar, Card, EmptyState, GradientCard, Icon, Pill, Screen, SectionHead
 import { Spacing } from '@/constants/theme';
 import { useBirthdays } from '@/context/birthdays';
 import { useTheme } from '@/hooks/use-theme';
+import { SAME_BIRTHDAY_ESTIMATE } from '@/lib/fun';
 
 /** 같은 날 태어난 사람들의 공간. 회원 간 연결은 서버 연결(4단계) 뒤에 열린다. */
 export default function LoungeScreen() {
@@ -34,10 +35,10 @@ export default function LoungeScreen() {
 
   return (
     <Screen eyebrow="나와 생일이 같은 사람들" title="생일 라운지">
-      <GradientCard>
+      <GradientCard deco="👯">
         <Text style={textStyles.heroLabel}>내 라운지</Text>
         <Text style={textStyles.heroTitle}>{label}생 모임</Text>
-        <Text style={textStyles.heroSub}>전국의 같은 생일 친구들과 축하를 나눠요</Text>
+        <Text style={textStyles.heroSub}>우리나라에 {SAME_BIRTHDAY_ESTIMATE}이 같은 날 태어났어요 (추정)</Text>
       </GradientCard>
 
       <Card style={styles.soon}>

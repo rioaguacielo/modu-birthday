@@ -232,8 +232,8 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, { backgroundColor: selected ? theme.accent : theme.background }]}>
-      <Text style={[styles.chipText, { color: selected ? theme.onAccent : theme.text }]}>{label}</Text>
+      style={[styles.chip, { backgroundColor: selected ? theme.primary : theme.background }]}>
+      <Text style={[styles.chipText, { color: selected ? theme.onPrimary : theme.text }]}>{label}</Text>
     </Pressable>
   );
 }

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AdBanner } from '@/components/ad-banner';
 import { ThemedText } from '@/components/themed-text';
 import {
   BirthdayList,
@@ -19,6 +20,8 @@ import { Spacing } from '@/constants/theme';
 import { useBirthdays } from '@/context/birthdays';
 import { useTheme } from '@/hooks/use-theme';
 import { dDayLabel, formatBirthday, formatSolarDate, nextOccurrence, sortByUpcoming } from '@/lib/birthday';
+import { SAME_BIRTHDAY_ESTIMATE } from '@/lib/fun';
+import { shareApp } from '@/lib/share';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -39,29 +42,39 @@ export default function HomeScreen() {
   const mine = profile ? nextOccurrence(profile) : null;
   const add = () => router.push('/birthday');
 
+  const myLabel = profile ? `${profile.calendar === 'lunar' ? '음력 ' : ''}${profile.month}월 ${profile.day}일` : '';
+
   return (
     <Screen eyebrow={todayLabel} title="모두의 생일" right={<IconButton ios="plus" md="add" label="생일 추가" onPress={add} />}>
       {/* 대표 카드: 오늘 생일 > 다음 생일 > 첫 등록 안내 */}
       {todays.length > 0 ? (
-        <GradientCard>
+        <GradientCard deco="🎂">
           <Text style={textStyles.heroLabel}>오늘 생일이에요</Text>
+          <Text style={textStyles.heroBig}>D-DAY</Text>
           <Text style={textStyles.heroTitle}>{todays.map((x) => x.birthday.name).join(', ')} 🎉</Text>
           <Text style={textStyles.heroSub}>따뜻한 축하 한마디를 전해 보세요</Text>
         </GradientCard>
       ) : next ? (
-        <GradientCard>
+        <GradientCard deco="🎁">
           <Text style={textStyles.heroLabel}>다음 생일</Text>
           <Text style={textStyles.heroBig}>{dDayLabel(next.occurrence.daysLeft)}</Text>
           <Text style={textStyles.heroTitle}>{next.birthday.name}</Text>
           <Text style={textStyles.heroSub}>
             {formatSolarDate(next.occurrence.date)}
             {next.birthday.calendar === 'lunar' ? ` · ${formatBirthday(next.birthday).replace(/ \d+년/, '')}` : ''}
+            {next.occurrence.age !== undefined ? ` · ${next.occurrence.age}번째 생일` : ''}
           </Text>
         </GradientCard>
       ) : ready ? (
-        <GradientCard>
-          <Text style={textStyles.heroTitle}>소중한 사람의 생일을{'\n'}한곳에 모아 보세요</Text>
-          <Text style={textStyles.heroSub}>음력 생일도 매년 양력으로 알려 드려요</Text>
+        <GradientCard deco="🎈">
+          <Text style={textStyles.heroTitle}>소중한 사람 생일,{'\n'}이제 놓치지 마세요</Text>
+          <View style={styles.points}>
+            {['음력 생일을 매년 양력 날짜로', '다가오는 생일을 D-day로 한눈에', '나와 생일이 같은 사람 찾기'].map((t) => (
+              <Text key={t} style={textStyles.heroSub}>
+                ✓ {t}
+              </Text>
+            ))}
+          </View>
           <View style={styles.heroAction}>
             <Button label="첫 생일 등록하기" variant="light" onPress={add} />
           </View>
@@ -71,31 +84,31 @@ export default function HomeScreen() {
       {/* 요약 숫자 */}
       {birthdays.length > 0 ? (
         <View style={styles.stats}>
-          <Stat label="전체" value={birthdays.length} />
-          <Stat label="이번 달" value={thisMonth} />
-          <Stat label="음력 생일" value={lunarCount} />
+          <Stat emoji="🎉" label="전체" value={birthdays.length} />
+          <Stat emoji="📅" label="이번 달" value={thisMonth} />
+          <Stat emoji="🌙" label="음력" value={lunarCount} />
         </View>
       ) : null}
 
+      {/* 같은 생일 후킹 */}
+      <LinkCard
+        emoji="👯"
+        label={profile ? `${myLabel}에 태어난 사람` : '궁금하지 않으세요?'}
+        title={profile ? `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}` : '나와 생일이 같은 사람은 몇 명?'}
+        note={profile ? '인구 ÷ 365 추정 · 생일 라운지에서 만나요' : '내 생일 등록하고 확인하기'}
+        onPress={() => router.push(profile ? '/lounge' : { pathname: '/birthday', params: { me: '1' } })}
+      />
+
       {/* 내 생일 */}
-      <Pressable onPress={() => router.push(profile ? '/me' : { pathname: '/birthday', params: { me: '1' } })}>
-        {({ pressed }) => (
-          <Card style={[styles.mineCard, { opacity: pressed ? 0.7 : 1 }]}>
-            <View style={[styles.mineIcon, { backgroundColor: theme.accentSoft }]}>
-              <Icon ios="gift.fill" md="redeem" size={22} color={theme.accent} />
-            </View>
-            <View style={styles.flex}>
-              <ThemedText type="small" themeColor="textSecondary">
-                {mine ? '내 생일까지' : '내 미니홈'}
-              </ThemedText>
-              <Text style={[styles.mineText, { color: theme.text }]}>
-                {mine ? dDayLabel(mine.daysLeft) : '내 생일 등록하기'}
-              </Text>
-            </View>
-            <Icon ios="chevron.right" md="chevron_right" size={16} color={theme.textSecondary} />
-          </Card>
-        )}
-      </Pressable>
+      <LinkCard
+        emoji="🎁"
+        label={mine ? '내 생일까지' : '내 미니홈'}
+        title={mine ? dDayLabel(mine.daysLeft) : '내 생일 등록하기'}
+        onPress={() => router.push(profile ? '/me' : { pathname: '/birthday', params: { me: '1' } })}
+      />
+
+      {/* 광고 */}
+      <AdBanner />
 
       {/* 다가오는 생일 */}
       {birthdays.length > 0 ? (
@@ -108,16 +121,69 @@ export default function HomeScreen() {
           )}
         </>
       ) : null}
+
+      {/* 친구 초대 */}
+      <Pressable onPress={() => shareApp().catch(() => {})}>
+        {({ pressed }) => (
+          <Card style={[styles.invite, { backgroundColor: theme.accentSoft, opacity: pressed ? 0.7 : 1 }]}>
+            <Text style={styles.inviteEmoji}>💌</Text>
+            <View style={styles.flex}>
+              <Text style={[styles.linkTitle, { color: theme.text }]}>친구에게 모두의 생일 알려주기</Text>
+              <ThemedText type="small" themeColor="textSecondary">
+                친구가 가입하면 서로의 생일을 챙길 수 있어요
+              </ThemedText>
+            </View>
+            <Icon ios="square.and.arrow.up" md="share" size={20} color={theme.accent} />
+          </Card>
+        )}
+      </Pressable>
     </Screen>
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function LinkCard({
+  emoji,
+  label,
+  title,
+  note,
+  onPress,
+}: {
+  emoji: string;
+  label: string;
+  title: string;
+  note?: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable onPress={onPress}>
+      {({ pressed }) => (
+        <Card style={[styles.linkCard, { opacity: pressed ? 0.7 : 1 }]}>
+          <View style={[styles.linkIcon, { backgroundColor: theme.accentSoft }]}>
+            <Text style={styles.linkEmoji}>{emoji}</Text>
+          </View>
+          <View style={styles.flex}>
+            <ThemedText type="small" themeColor="textSecondary">
+              {label}
+            </ThemedText>
+            <Text style={[styles.linkTitle, { color: theme.text }]}>{title}</Text>
+            {note ? (
+              <Text style={[styles.linkNote, { color: theme.accent }]}>{note}</Text>
+            ) : null}
+          </View>
+          <Icon ios="chevron.right" md="chevron_right" size={16} color={theme.textSecondary} />
+        </Card>
+      )}
+    </Pressable>
+  );
+}
+
+function Stat({ emoji, label, value }: { emoji: string; label: string; value: number }) {
   const theme = useTheme();
   return (
     <Card style={styles.stat}>
       <ThemedText type="small" themeColor="textSecondary">
-        {label}
+        {emoji} {label}
       </ThemedText>
       <Text style={[styles.statValue, { color: theme.text }]}>
         {value}
@@ -134,7 +200,12 @@ const styles = StyleSheet.create({
   stat: { flex: 1, gap: 2, paddingVertical: Spacing.three },
   statValue: { fontSize: 24, fontWeight: '800' },
   statUnit: { fontSize: 14, fontWeight: '600' },
-  mineCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  mineIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  mineText: { fontSize: 17, fontWeight: '700' },
+  points: { marginTop: Spacing.two, gap: 2 },
+  linkCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  linkIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  linkEmoji: { fontSize: 24 },
+  linkTitle: { fontSize: 17, fontWeight: '800' },
+  linkNote: { fontSize: 13, fontWeight: '600', marginTop: 2 },
+  invite: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  inviteEmoji: { fontSize: 30 },
 });

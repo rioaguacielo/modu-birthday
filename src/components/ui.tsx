@@ -12,6 +12,8 @@ import { dDayLabel, formatBirthday, formatSolarDate, type Birthday, type Occurre
 
 type SymbolName = ComponentProps<typeof SymbolView>['name'];
 
+const DANGER = '#E5484D';
+
 /** iOS는 SF Symbol, 안드로이드·웹은 머티리얼 아이콘 */
 export function Icon({ ios, md, size = 20, color }: { ios: string; md: string; size?: number; color?: string }) {
   const theme = useTheme();
@@ -65,7 +67,16 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[styles.card, { backgroundColor: theme.backgroundElement }, style]}>{children}</View>;
 }
 
-export function GradientCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+/** 연두→민트 그라데이션 카드. deco에 이모지를 주면 오른쪽 위에 크게 장식한다. */
+export function GradientCard({
+  children,
+  style,
+  deco,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  deco?: string;
+}) {
   const theme = useTheme();
   return (
     <LinearGradient
@@ -73,6 +84,11 @@ export function GradientCard({ children, style }: { children: ReactNode; style?:
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={[styles.card, styles.gradientCard, style]}>
+      {deco ? (
+        <Text style={styles.deco} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {deco}
+        </Text>
+      ) : null}
       {children}
     </LinearGradient>
   );
@@ -86,8 +102,8 @@ export function IconButton({ ios, md, onPress, label }: { ios: string; md: strin
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.iconButton, { backgroundColor: theme.accent, opacity: pressed ? 0.8 : 1 }]}>
-      <Icon ios={ios} md={md} size={22} color={theme.onAccent} />
+      style={({ pressed }) => [styles.iconButton, { backgroundColor: theme.primary, opacity: pressed ? 0.8 : 1 }]}>
+      <Icon ios={ios} md={md} size={22} color={theme.onPrimary} />
     </Pressable>
   );
 }
@@ -103,8 +119,8 @@ export function Button({
 }) {
   const theme = useTheme();
   const bg =
-    variant === 'primary' ? theme.accent : variant === 'light' ? 'rgba(255,255,255,0.22)' : theme.backgroundSelected;
-  const fg = variant === 'primary' || variant === 'light' ? theme.onAccent : variant === 'danger' ? theme.accent : theme.text;
+    variant === 'primary' ? theme.primary : variant === 'light' ? 'rgba(255,255,255,0.55)' : theme.backgroundSelected;
+  const fg = variant === 'primary' || variant === 'light' ? theme.onPrimary : variant === 'danger' ? DANGER : theme.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -152,8 +168,8 @@ export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
 export function Pill({ label, strong }: { label: string; strong?: boolean }) {
   const theme = useTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: strong ? theme.accent : theme.accentSoft }]}>
-      <Text style={[styles.pillText, { color: strong ? theme.onAccent : theme.accent }]}>{label}</Text>
+    <View style={[styles.pill, { backgroundColor: strong ? theme.primary : theme.accentSoft }]}>
+      <Text style={[styles.pillText, { color: strong ? theme.onPrimary : theme.accent }]}>{label}</Text>
     </View>
   );
 }
@@ -251,10 +267,10 @@ export function EmptyState({
 }
 
 export const textStyles = StyleSheet.create({
-  heroLabel: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontWeight: '600' },
-  heroBig: { color: '#FFFFFF', fontSize: 44, fontWeight: '800', letterSpacing: -1 },
-  heroTitle: { color: '#FFFFFF', fontSize: 22, fontWeight: '700' },
-  heroSub: { color: 'rgba(255,255,255,0.9)', fontSize: 15, fontWeight: '500' },
+  heroLabel: { color: 'rgba(20,32,10,0.7)', fontSize: 14, fontWeight: '700' },
+  heroBig: { color: '#14200A', fontSize: 48, fontWeight: '900', letterSpacing: -1.5 },
+  heroTitle: { color: '#14200A', fontSize: 22, fontWeight: '800' },
+  heroSub: { color: 'rgba(20,32,10,0.78)', fontSize: 15, fontWeight: '600' },
 });
 
 const styles = StyleSheet.create({
@@ -272,6 +288,7 @@ const styles = StyleSheet.create({
   body: { marginTop: Spacing.four, gap: Spacing.three },
   card: { borderRadius: Radius.card, padding: Spacing.four - 4, gap: Spacing.two },
   gradientCard: { padding: Spacing.four, gap: Spacing.one, overflow: 'hidden' },
+  deco: { position: 'absolute', right: -4, top: -2, fontSize: 68, opacity: 0.9, transform: [{ rotate: '12deg' }] },
   listCard: { paddingVertical: Spacing.one, gap: 0 },
   iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   button: { borderRadius: Radius.input, paddingVertical: 15, alignItems: 'center' },
