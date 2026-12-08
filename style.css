@@ -289,3 +289,8 @@ a.ad { text-decoration: none; }
 .today-year { font-size: 13px; font-weight: 700; color: var(--muted); }
 @media (max-width: 350px) { .today-md b { font-size: 52px; } .today-lunar { font-size: 13px; } .today-date { gap: 10px; } }
 .today::after { content: ''; display: block; height: 0; border-bottom: 2px dashed #E0C9A6; margin-top: 12px; }
+/* 오늘 날짜도 다른 제목과 같은 손글씨체로 */
+.today-md { font-size: 30px; }
+.today-md b { font-family: var(--hand); font-weight: 400; font-size: 70px; letter-spacing: 0; }
+.today-wd { font-family: var(--hand); font-weight: 400; font-size: 18px; padding: 1px 10px; }
+@media (max-width: 350px) { .today-md b { font-size: 58px; } }
