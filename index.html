@@ -14,7 +14,7 @@
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#F3F6EE">
+  <meta name="theme-color" content="#F7F0E3">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -22,6 +22,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="모두의 생일">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -29,10 +31,10 @@
   <main class="wrap" id="view" aria-live="polite"></main>
 
   <nav class="tabbar" id="tabbar" aria-label="메뉴">
-    <a href="#/" data-tab=""><span>🏠</span>홈</a>
-    <a href="#/list" data-tab="list"><span>📅</span>생일 모음</a>
-    <a href="#/lounge" data-tab="lounge"><span>👯</span>라운지</a>
-    <a href="#/me" data-tab="me"><span>🎁</span>내 미니홈</a>
+    <a href="#/" data-tab=""><span><img class="sticker" src="icons/stickers/cake.webp" alt=""></span>홈</a>
+    <a href="#/list" data-tab="list"><span><img class="sticker" src="icons/stickers/calendar.webp" alt=""></span>생일 모음</a>
+    <a href="#/lounge" data-tab="lounge"><span><img class="sticker" src="icons/stickers/friends.webp" alt=""></span>라운지</a>
+    <a href="#/me" data-tab="me"><span><img class="sticker" src="icons/stickers/polaroid.webp" alt=""></span>내 미니홈</a>
   </nav>
 
   <div class="toast" id="toast" role="status"></div>
