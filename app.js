@@ -6,6 +6,7 @@ import { dailyFortune } from './lib/fortune.js';
 import { BRANCHES, BRANCHES_HANJA, branchElement, elementCounts, sajuPillars, STEMS, STEMS_HANJA, stemElement } from './lib/saju.js';
 import * as store from './lib/store.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
+import { mountBoard, takeSocialReturn, unmountBoard } from './lib/board.js';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const RELATIONS = ['가족', '친구', '동료', '연인', '기타'];
@@ -389,19 +390,13 @@ function loungeScreen() {
     title: '생일 라운지',
     body: `
       ${hero({ deco: stk('friends'), label: '내 라운지', title: `${label}생 모임`, sub: `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}이 같은 날 태어났어요 (추정)` })}
-      <div class="card feature">
-        <span class="circle">${stk('star')}</span>
-        <span class="flex"><span class="link-title">라운지는 곧 열려요</span>
-        <span class="muted small">회원 가입이 열리면 같은 날 태어난 회원들을 만날 수 있어요.</span></span>
-        <span class="pill">준비 중</span>
-      </div>
-      ${sectionHead('내 목록 속 생일 친구')}
+      <div class="board" id="board"></div>
       ${
-        sameDay.length === 0
-          ? empty({ emoji: stk('star'), title: '아직 없어요', desc: `${label}에 태어난 사람을 등록하면 여기에 보여요.` })
-          : `<div class="card list">${sameDay
+        sameDay.length
+          ? `${sectionHead('내 목록 속 생일 친구')}<div class="card list">${sameDay
               .map((b) => `<div class="row">${avatar(b.name, 36)}<span class="row-name">${esc(b.name)}</span></div>`)
               .join('')}</div>`
+          : ''
       }`,
   });
 }
@@ -851,6 +846,7 @@ function render() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const key = path in ROUTES ? path : '';
   const params = new URLSearchParams(query);
+  unmountBoard();
   view.innerHTML = ROUTES[key](params);
   document.body.dataset.screen = key || 'home';
   tabbar.hidden = key === 'edit';
@@ -859,6 +855,8 @@ function render() {
   if (key === '') bindAds();
   if (key === 'edit') bindEdit(params);
   if (key === 'fun') bindFun();
+  const board = document.getElementById('board');
+  if (board) mountBoard(board, { appProfile: store.getProfile(), toast });
 }
 
 view.addEventListener('click', (ev) => {
@@ -875,6 +873,7 @@ document.getElementById('sheet').addEventListener('click', (ev) => {
   if (ev.target.closest('[data-action="close-sheet"]')) ev.currentTarget.hidden = true;
 });
 
+takeSocialReturn();
 window.addEventListener('hashchange', () => {
   depth++;
   render();
