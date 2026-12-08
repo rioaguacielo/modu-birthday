@@ -6,7 +6,9 @@ import { dailyFortune } from './lib/fortune.js';
 import { BRANCHES, BRANCHES_HANJA, branchElement, elementCounts, sajuPillars, STEMS, STEMS_HANJA, stemElement } from './lib/saju.js';
 import * as store from './lib/store.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
-import { mountBoard, takeSocialReturn, unmountBoard } from './lib/board.js';
+import { mountBoard, unmountBoard } from './lib/board.js';
+import { takeSocialReturn } from './lib/account.js';
+import { mountFriendHome, mountMyHome, unmountHome } from './lib/home.js';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const RELATIONS = ['가족', '친구', '동료', '연인', '기타'];
@@ -401,6 +403,12 @@ function loungeScreen() {
   });
 }
 
+function friendHomeScreen() {
+  return `
+    <header class="head"><div><p class="eyebrow">모두의 생일</p><h1>생일 미니홈</h1></div></header>
+    <div class="stack board" id="friendhome"></div>`;
+}
+
 function meScreen() {
   const profile = store.getProfile();
   if (!profile) {
@@ -453,8 +461,7 @@ function meScreen() {
       }
       ${!profile.year ? '<p class="muted small center">출생 연도를 넣으면 띠와 태어난 지 며칠째인지도 알려 드려요.</p>' : ''}
       <button class="btn" data-action="share-me">📣 내 생일 친구들에게 알리기</button>
-      <div class="card feature"><span class="circle">${stk('letter')}</span><span class="flex"><span class="link-title">방명록</span><span class="muted small">친구들이 남긴 축하 메시지가 쌓여요</span></span><span class="pill">준비 중</span></div>
-      <div class="card feature"><span class="circle">${stk('hat')}</span><span class="flex"><span class="link-title">위시리스트</span><span class="muted small">받고 싶은 선물을 담아 두세요</span></span><span class="pill">준비 중</span></div>
+      <div class="board" id="minihome"></div>
       <a class="btn secondary" href="#/edit?me=1">내 생일 수정</a>
       ${installCard()}
       ${adFooter()}`,
@@ -834,7 +841,7 @@ function bindFun() {
 
 // ---------- 이동 ----------
 
-const ROUTES = { '': homeScreen, list: listScreen, fun: funScreen, lounge: loungeScreen, me: meScreen, edit: editScreen };
+const ROUTES = { '': homeScreen, list: listScreen, fun: funScreen, lounge: loungeScreen, me: meScreen, edit: editScreen, home: friendHomeScreen };
 let depth = 0; // 앱 안에서 이동한 횟수. 0이면 뒤로 갈 곳이 없어 홈으로 간다.
 
 function goBack() {
@@ -844,9 +851,12 @@ function goBack() {
 
 function render() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
-  const key = path in ROUTES ? path : '';
+  const [head, arg = ''] = path.split('/');
+  const key = head in ROUTES ? head : '';
   const params = new URLSearchParams(query);
+  if (arg) params.set('id', decodeURIComponent(arg));
   unmountBoard();
+  unmountHome();
   view.innerHTML = ROUTES[key](params);
   document.body.dataset.screen = key || 'home';
   tabbar.hidden = key === 'edit';
@@ -857,6 +867,10 @@ function render() {
   if (key === 'fun') bindFun();
   const board = document.getElementById('board');
   if (board) mountBoard(board, { appProfile: store.getProfile(), toast });
+  const mine = document.getElementById('minihome');
+  if (mine) mountMyHome(mine, { appProfile: store.getProfile(), toast });
+  const friend = document.getElementById('friendhome');
+  if (friend) mountFriendHome(friend, params.get('id'), { toast, appProfile: store.getProfile() });
 }
 
 view.addEventListener('click', (ev) => {
