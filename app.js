@@ -279,14 +279,14 @@ function homeScreen() {
   } else {
     top = hero({
       deco: stk('balloons'),
-      title: '소중한 사람 생일,<br>이제 놓치지 마세요',
+      title: '나랑 생일 같은 사람,<br>여기 다 모였다',
       extra: `
         <ul class="points">
-          <li>✓ 음력 생일을 매년 양력 날짜로</li>
-          <li>✓ 다가오는 생일을 D-day로 한눈에</li>
-          <li>✓ 나와 생일이 같은 사람 찾기</li>
+          <li>✓ 같은 생일끼리 “맞아맞아”</li>
+          <li>✓ 사주·별자리·탄생화 보기</li>
+          <li>✓ 친구가 몰래 찜하는 위시리스트</li>
         </ul>
-        <a class="btn light" href="#/edit">첫 생일 등록하기</a>`,
+        <a class="btn light" href="#/edit?me=1">내 생일 넣고 입장하기</a>`,
     });
   }
 

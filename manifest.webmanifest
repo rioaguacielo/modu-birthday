@@ -1,7 +1,7 @@
 {
   "name": "모두의 생일",
   "short_name": "모두의 생일",
-  "description": "소중한 사람 생일을 한곳에. 음력 생일도 매년 양력으로.",
+  "description": "나랑 생일 같은 사람, 여기 다 모였다. 사주·별자리·탄생화까지 내 생일로 노는 앱.",
   "lang": "ko",
   "start_url": "./?source=app",
   "scope": "./",
