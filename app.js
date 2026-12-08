@@ -1,5 +1,5 @@
 // 모두의 생일: 화면 그리기와 이동 (#/ 주소로 화면을 바꾼다)
-import { dDayLabel, formatBirthday, formatSolarDate, nextOccurrence, sortByUpcoming, validateDate } from './lib/birthday.js';
+import { dDayLabel, formatBirthday, formatSolarDate, nextOccurrence, solarToLunar, sortByUpcoming, validateDate } from './lib/birthday.js';
 import { animalOf, daysAlive, SAME_BIRTHDAY_ESTIMATE, zodiacOfBirthday } from './lib/fun.js';
 import * as store from './lib/store.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
@@ -109,7 +109,8 @@ async function runShare(fn) {
 
 // ---------- 공통 부품 ----------
 
-function screen({ eyebrow, title, right = '', body }) {
+function screen({ eyebrow, title, right = '', body, header = '' }) {
+  if (header) return `${header}<div class="stack">${body}</div>`;
   return `
     <header class="head">
       <div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1></div>
@@ -220,6 +221,27 @@ function bindAds() {
 
 // ---------- 화면 ----------
 
+/** 홈 맨 위: 오늘 날짜를 크게, 음력과 함께 */
+function todayHeader(now) {
+  const l = solarToLunar(now);
+  const lunar = l ? `음력 ${l.leap ? '윤' : ''}${l.month}월 ${l.day}일` : '';
+  const weekend = now.getDay() === 0 ? ' sun' : now.getDay() === 6 ? ' sat' : '';
+  return `
+    <header class="today">
+      <div class="today-top">
+        <p class="brand">모두의 생일</p>
+        ${addBtn}
+      </div>
+      <div class="today-date">
+        <span class="today-md"><b>${now.getMonth() + 1}</b>월 <b>${now.getDate()}</b>일</span>
+        <span class="today-side">
+          <span class="today-row"><span class="today-wd${weekend}">${WEEKDAYS[now.getDay()]}요일</span><span class="today-year">${now.getFullYear()}년</span></span>
+          ${lunar ? `<span class="today-lunar">🌙 ${lunar}</span>` : ''}
+        </span>
+      </div>
+    </header>`;
+}
+
 function homeScreen() {
   const birthdays = store.getBirthdays();
   const profile = store.getProfile();
@@ -290,9 +312,7 @@ function homeScreen() {
       : '';
 
   return screen({
-    eyebrow: `${now.getMonth() + 1}월 ${now.getDate()}일 ${WEEKDAYS[now.getDay()]}요일`,
-    title: '모두의 생일',
-    right: addBtn,
+    header: todayHeader(now),
     body: `
       ${top}
       ${installCard()}
