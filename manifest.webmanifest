@@ -1,0 +1,16 @@
+{
+  "name": "모두의 생일",
+  "short_name": "모두의 생일",
+  "description": "소중한 사람 생일을 한곳에. 음력 생일도 매년 양력으로.",
+  "lang": "ko",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F6EE",
+  "theme_color": "#F3F6EE",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
