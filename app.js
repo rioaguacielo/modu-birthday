@@ -310,7 +310,6 @@ function homeScreen() {
     header: todayHeader(now),
     body: `
       ${top}
-      ${installCard()}
       ${stats}
       ${linkCard({
         emoji: stk('friends'),
@@ -340,6 +339,7 @@ function homeScreen() {
         </span>
         <span class="share-icon">↗</span>
       </button>
+      ${installCard()}
       ${adFooter()}`,
   });
 }

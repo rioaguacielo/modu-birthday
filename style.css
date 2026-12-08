@@ -358,4 +358,4 @@ details.all hr { border: 0; border-top: 2px dashed #E0C9A6; margin: 16px 0; }
 .tabbar a { max-width: 112px; }
 .z-detail .z-name, .ilgan .z-name { font-size: 23px; }
 /* 홈 화면에 추가: MBTI 광장처럼 작은 글자 링크 */
-.install-link { display: block; margin: -2px auto 0; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.install-link { display: block; margin: 6px auto 0; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
