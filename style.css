@@ -359,3 +359,55 @@ details.all hr { border: 0; border-top: 2px dashed #E0C9A6; margin: 16px 0; }
 .z-detail .z-name, .ilgan .z-name { font-size: 23px; }
 /* 홈 화면에 추가: MBTI 광장처럼 작은 글자 링크 */
 .install-link { display: block; margin: 6px auto 0; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- 생일 라운지 게시판 ---------- */
+.board { display: flex; flex-direction: column; gap: 12px; }
+.board > div:empty { display: none; }
+.b-me { display: flex; align-items: center; gap: 10px; padding: 2px 4px; }
+.b-me .flex b { font-size: 15px; }
+.b-av { width: 34px; height: 34px; font-size: 15px; }
+.b-link { font-size: 13px; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.b-login { display: flex; flex-direction: column; gap: 8px; text-align: center; position: relative; }
+.b-login::before { content: ''; position: absolute; top: -9px; left: 50%; width: 80px; height: 18px; margin-left: -40px; background: var(--tape); transform: rotate(2deg); }
+.b-login-t { font-family: var(--hand); font-size: 24px; line-height: 1.2; margin-top: 4px; }
+.b-login-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.b-sns { height: 48px; border-radius: 8px; font-size: 15px; font-weight: 800; width: 100%; }
+.b-kakao { background: #FEE500; color: #191919; }
+.b-naver { background: #03C75A; color: #fff; }
+.b-google { background: #fff; color: #3C4043; border: 1px solid #DADCE0; }
+.b-compose { display: flex; flex-direction: column; gap: 10px; }
+.b-compose textarea { min-height: 84px; }
+.b-prompts { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; }
+.b-prompts::-webkit-scrollbar { display: none; }
+.b-prompts .chip { white-space: nowrap; font-size: 13px; padding: 6px 12px; border: 1px dashed var(--border); }
+.b-compose-foot { display: flex; align-items: center; justify-content: space-between; }
+.b-post { background: var(--accent); color: #fff; font-weight: 800; font-size: 15px; padding: 9px 20px; border-radius: 8px; box-shadow: 2px 3px 0 rgba(58,47,37,.2); }
+.b-post.sm { padding: 8px 14px; font-size: 14px; flex-shrink: 0; }
+.b-post:disabled { opacity: .5; }
+.b-feed { display: flex; flex-direction: column; gap: 12px; }
+.bpost { display: flex; flex-direction: column; gap: 8px; }
+.bpost:nth-child(odd) { transform: rotate(-0.4deg); }
+.bpost:nth-child(even) { transform: rotate(0.4deg); }
+.b-hidden { flex-direction: row; align-items: center; justify-content: space-between; }
+.bp-head { display: flex; align-items: center; gap: 8px; }
+.bp-nick { font-weight: 800; font-size: 15px; }
+.bp-me { font-size: 11px; font-weight: 800; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.bp-time { font-size: 12px; color: var(--muted); }
+.bp-head .bp-time { margin-left: auto; }
+.bp-more { font-size: 20px; color: var(--muted); padding: 0 4px; line-height: 1; }
+.bp-flag { font-size: 12px; font-weight: 700; color: var(--danger); }
+.bp-text { font-size: 16px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.bp-act { display: flex; gap: 8px; }
+.bp-act button { font-size: 14px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: var(--bg); color: var(--text); transition: transform .15s; }
+.b-like.on { background: #FFE9A8; color: #8A4B00; }
+.b-cm.on { background: var(--selected); }
+.b-like.pop { transform: scale(1.12) rotate(-3deg); }
+.bc-box { border-top: 1px dashed var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.bc-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; }
+.bc b { font-weight: 800; }
+.bc-form { display: flex; gap: 6px; }
+.bc-form input { padding: 9px 12px; font-size: 15px; border-radius: 8px; }
+.sheet input { margin-top: 4px; }
+@media (prefers-color-scheme: dark) {
+  .b-like.on { background: #5A4516; color: #FFD98A; }
+}
