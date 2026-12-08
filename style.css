@@ -436,3 +436,11 @@ details.all hr { border: 0; border-top: 2px dashed #E0C9A6; margin: 16px 0; }
   .hm-note, .hm-note:nth-child(3n+2), .hm-note:nth-child(3n) { background: var(--card); }
   .hm-claim.on { background: #5A4516; color: #FFD98A; }
 }
+
+/* 아이폰 Safari: 시간 입력칸이 카드 밖으로 넘치지 않게 */
+input[type="time"] {
+  -webkit-appearance: none; appearance: none; display: block;
+  min-width: 0; max-width: 100%; min-height: 48px; line-height: 1.4;
+}
+input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+.field, .date-row input { min-width: 0; }
