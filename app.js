@@ -7,9 +7,12 @@ import { shareApp, shareMyBirthday } from './lib/share.js';
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const RELATIONS = ['가족', '친구', '동료', '연인', '기타'];
 const SAMPLE_ADS = [
-  { emoji: '🎂', title: '생일 케이크 미리 예약하면<br>20% 할인', sub: '우리 동네 베이커리', bg: '#FFF3BF', ink: '#3D3000' },
-  { emoji: '💐', title: '생일 꽃다발<br>당일 배송', sub: '오후 2시 전 주문 시', bg: '#FFE0EA', ink: '#4A0F24' },
+  { emoji: 'cake', title: '생일 케이크 미리 예약하면<br>20% 할인', sub: '우리 동네 베이커리', bg: '#FFF3BF', ink: '#3D3000' },
+  { emoji: 'flowers', title: '생일 꽃다발<br>당일 배송', sub: '오후 2시 전 주문 시', bg: '#FFE0EA', ink: '#4A0F24' },
 ];
+
+/** Rita AI로 만든 스티커 그림 (icons/stickers/이름.webp) */
+const stk = (name) => `<img class="sticker" src="icons/stickers/${name}.webp" alt="" loading="lazy">`;
 
 const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
@@ -122,7 +125,7 @@ function adBanner() {
           (ad) => `
           <div class="ad" style="background:${ad.bg};color:${ad.ink}">
             <div class="flex"><p class="ad-title">${ad.title}</p><p class="ad-sub">${ad.sub}</p></div>
-            <span class="ad-emoji">${ad.emoji}</span>
+            <span class="ad-emoji">${stk(ad.emoji)}</span>
             <span class="ad-badge">AD · 샘플</span>
           </div>`,
         ).join('')}
@@ -164,7 +167,7 @@ function homeScreen() {
   let top;
   if (todays.length > 0) {
     top = hero({
-      deco: '🎂',
+      deco: stk('cake'),
       label: '오늘 생일이에요',
       big: 'D-DAY',
       title: `${todays.map((x) => esc(x.birthday.name)).join(', ')} 🎉`,
@@ -174,7 +177,7 @@ function homeScreen() {
     const b = next.birthday;
     const o = next.occurrence;
     top = hero({
-      deco: '🎁',
+      deco: stk('gift'),
       label: '다음 생일',
       big: dDayLabel(o.daysLeft),
       title: esc(b.name),
@@ -185,7 +188,7 @@ function homeScreen() {
     });
   } else {
     top = hero({
-      deco: '🎈',
+      deco: stk('balloons'),
       title: '소중한 사람 생일,<br>이제 놓치지 마세요',
       extra: `
         <ul class="points">
@@ -213,7 +216,7 @@ function homeScreen() {
   const upcomingSection =
     birthdays.length > 0
       ? sectionHead('다가오는 생일', '전체 보기', '#/list') +
-        (soon.length > 0 ? birthdayList(soon) : empty({ emoji: '📅', title: '30일 안에 생일이 없어요' }))
+        (soon.length > 0 ? birthdayList(soon) : empty({ emoji: stk('calendar'), title: '30일 안에 생일이 없어요' }))
       : '';
 
   return screen({
@@ -224,14 +227,14 @@ function homeScreen() {
       ${top}
       ${stats}
       ${linkCard({
-        emoji: '👯',
+        emoji: stk('friends'),
         label: profile ? `${myLabel(profile)}에 태어난 사람` : '궁금하지 않으세요?',
         title: profile ? `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}` : '나와 생일이 같은 사람은 몇 명?',
         note: profile ? '인구 ÷ 365 추정 · 생일 라운지에서 만나요' : '내 생일 등록하고 확인하기',
         href: profile ? '#/lounge' : '#/edit?me=1',
       })}
       ${linkCard({
-        emoji: '🎁',
+        emoji: stk('gift'),
         label: mine ? '내 생일까지' : '내 미니홈',
         title: mine ? dDayLabel(mine.daysLeft) : '내 생일 등록하기',
         href: profile ? '#/me' : '#/edit?me=1',
@@ -239,7 +242,7 @@ function homeScreen() {
       ${adBanner()}
       ${upcomingSection}
       <button class="card invite" data-action="share-app">
-        <span class="invite-emoji">💌</span>
+        <span class="invite-emoji">${stk('letter')}</span>
         <span class="flex">
           <span class="link-title">친구에게 모두의 생일 알려주기</span>
           <span class="muted small">친구가 가입하면 서로의 생일을 챙길 수 있어요</span>
@@ -260,7 +263,7 @@ function listScreen() {
   const body =
     groups.size === 0
       ? empty({
-          emoji: '📅',
+          emoji: stk('calendar'),
           title: '등록한 생일이 없어요',
           desc: '가족, 친구의 생일을 등록하면 달별로 모아 보여 드려요.',
           action: '생일 추가',
@@ -277,7 +280,7 @@ function loungeScreen() {
       eyebrow: '나와 생일이 같은 사람들',
       title: '생일 라운지',
       body: empty({
-        emoji: '👯',
+        emoji: stk('friends'),
         title: '내 생일을 먼저 알려 주세요',
         desc: '같은 날 태어난 사람들이 모인 라운지로 안내해 드려요.',
         action: '내 생일 등록하기',
@@ -293,9 +296,9 @@ function loungeScreen() {
     eyebrow: '나와 생일이 같은 사람들',
     title: '생일 라운지',
     body: `
-      ${hero({ deco: '👯', label: '내 라운지', title: `${label}생 모임`, sub: `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}이 같은 날 태어났어요 (추정)` })}
+      ${hero({ deco: stk('friends'), label: '내 라운지', title: `${label}생 모임`, sub: `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}이 같은 날 태어났어요 (추정)` })}
       <div class="card feature">
-        <span class="circle">✨</span>
+        <span class="circle">${stk('star')}</span>
         <span class="flex"><span class="link-title">라운지는 곧 열려요</span>
         <span class="muted small">회원 가입이 열리면 같은 날 태어난 회원들을 만날 수 있어요.</span></span>
         <span class="pill">준비 중</span>
@@ -303,7 +306,7 @@ function loungeScreen() {
       ${sectionHead('내 목록 속 생일 친구')}
       ${
         sameDay.length === 0
-          ? empty({ emoji: '🫂', title: '아직 없어요', desc: `${label}에 태어난 사람을 등록하면 여기에 보여요.` })
+          ? empty({ emoji: stk('star'), title: '아직 없어요', desc: `${label}에 태어난 사람을 등록하면 여기에 보여요.` })
           : `<div class="card list">${sameDay
               .map((b) => `<div class="row">${avatar(b.name, 36)}<span class="row-name">${esc(b.name)}</span></div>`)
               .join('')}</div>`
@@ -318,7 +321,7 @@ function meScreen() {
       eyebrow: '나만의 생일 페이지',
       title: '내 미니홈',
       body: empty({
-        emoji: '🎁',
+        emoji: stk('gift'),
         title: '내 생일을 등록해 주세요',
         desc: '생일 페이지를 만들고 친구들의 축하를 모아 보세요.',
         action: '내 생일 등록하기',
@@ -341,7 +344,7 @@ function meScreen() {
     title: '내 미니홈',
     body: `
       ${hero({
-        deco: '🥳',
+        deco: stk('popper'),
         extra: `
           <div class="profile-top">
             <span class="big-avatar">${esc(profile.name.charAt(0))}</span>
@@ -363,8 +366,8 @@ function meScreen() {
       }
       ${!profile.year ? '<p class="muted small center">출생 연도를 넣으면 띠와 태어난 지 며칠째인지도 알려 드려요.</p>' : ''}
       <button class="btn" data-action="share-me">📣 내 생일 친구들에게 알리기</button>
-      <div class="card feature"><span class="circle">💬</span><span class="flex"><span class="link-title">방명록</span><span class="muted small">친구들이 남긴 축하 메시지가 쌓여요</span></span><span class="pill">준비 중</span></div>
-      <div class="card feature"><span class="circle">💝</span><span class="flex"><span class="link-title">위시리스트</span><span class="muted small">받고 싶은 선물을 담아 두세요</span></span><span class="pill">준비 중</span></div>
+      <div class="card feature"><span class="circle">${stk('letter')}</span><span class="flex"><span class="link-title">방명록</span><span class="muted small">친구들이 남긴 축하 메시지가 쌓여요</span></span><span class="pill">준비 중</span></div>
+      <div class="card feature"><span class="circle">${stk('hat')}</span><span class="flex"><span class="link-title">위시리스트</span><span class="muted small">받고 싶은 선물을 담아 두세요</span></span><span class="pill">준비 중</span></div>
       <a class="btn secondary" href="#/edit?me=1">내 생일 수정</a>`,
   });
 }
