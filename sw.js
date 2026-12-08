@@ -1,5 +1,5 @@
 // 앱 껍데기만 저장해 두고, 화면 파일은 항상 새 버전을 먼저 받아 와요(오프라인이면 저장본).
-const CACHE = 'modu-birthday-v2';
+const CACHE = 'modu-birthday-v3';
 const SHELL = [
   './', './index.html', './style.css', './app.js',
   './lib/birthday.js', './lib/fun.js', './lib/store.js', './lib/share.js',
