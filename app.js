@@ -1,5 +1,5 @@
 // 모두의 생일: 화면 그리기와 이동 (#/ 주소로 화면을 바꾼다)
-import { dDayLabel, formatBirthday, formatSolarDate, nextOccurrence, sortByUpcoming, validateDate } from './lib/birthday.js';
+import { dDayLabel, formatBirthday, formatSolarDate, nextOccurrence, solarToLunar, sortByUpcoming, validateDate } from './lib/birthday.js';
 import { animalOf, daysAlive, SAME_BIRTHDAY_ESTIMATE, zodiacOfBirthday } from './lib/fun.js';
 import * as store from './lib/store.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
@@ -9,10 +9,80 @@ const RELATIONS = ['가족', '친구', '동료', '연인', '기타'];
 const SAMPLE_ADS = [
   { emoji: 'cake', title: '생일 케이크 미리 예약하면<br>20% 할인', sub: '우리 동네 베이커리', bg: '#FFF3BF', ink: '#3D3000' },
   { emoji: 'flowers', title: '생일 꽃다발<br>당일 배송', sub: '오후 2시 전 주문 시', bg: '#FFE0EA', ink: '#4A0F24' },
+  { emoji: 'letter', title: '이 자리에<br>광고하세요', sub: '생일을 챙기는 사람들에게 알리기 · 광고 문의 ›', bg: '#E7EFD9', ink: '#2F3D1E', inquiry: true },
 ];
 
 /** Rita AI로 만든 스티커 그림 (icons/stickers/이름.webp) */
 const stk = (name) => `<img class="sticker" src="icons/stickers/${name}.webp" alt="" loading="lazy">`;
+
+const AD_MAIL = 'rio.agua.cielo@gmail.com';
+const AD_MAILTO = `mailto:${AD_MAIL}?subject=${encodeURIComponent('[모두의 생일] 제휴·광고 문의')}`;
+
+// ---------- 홈 화면에 추가 (PWA 설치) ----------
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  if (location.hash.replace(/^#\/?/, '') === '') render();
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  render();
+});
+const canShowInstall = () => !isStandalone() && (installPrompt || isIOS || isInApp);
+
+function installCard() {
+  if (!canShowInstall()) return '';
+  return `
+    <button class="card install" data-action="install">
+      <span class="circle">${stk('star')}</span>
+      <span class="flex">
+        <span class="link-title">홈 화면에 앱으로 추가하기</span>
+        <span class="muted small">앱처럼 바로 열고, 생일을 더 빨리 확인해요</span>
+      </span>
+      <span class="chev">›</span>
+    </button>`;
+}
+
+function installGuide() {
+  const body = isInApp
+    ? `<p>지금은 카카오톡 같은 앱 안의 브라우저라서 바로 추가할 수 없어요.</p>
+       <ol><li>오른쪽 위(또는 아래) <b>⋮ / 공유</b> 버튼을 눌러요</li>
+       <li><b>${isIOS ? 'Safari로 열기' : '다른 브라우저로 열기(Chrome)'}</b>를 골라요</li>
+       <li>열린 화면에서 다시 <b>홈 화면에 추가하기</b>를 눌러요</li></ol>`
+    : `<ol><li>Safari 아래쪽 <b>공유 버튼</b> <span class="share-glyph">⬆︎</span>을 눌러요</li>
+       <li>목록을 내려 <b>홈 화면에 추가</b>를 골라요</li>
+       <li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol>`;
+  return `
+    <div class="sheet-bg" data-action="close-sheet"></div>
+    <div class="sheet" role="dialog" aria-label="홈 화면에 추가하는 방법">
+      <span class="tape-top"></span>
+      <p class="sheet-title">홈 화면에 추가하는 방법</p>
+      ${body}
+      <button class="btn" data-action="close-sheet">알겠어요</button>
+    </div>`;
+}
+
+async function onInstall() {
+  if (installPrompt) {
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => {});
+    installPrompt = null;
+    render();
+    return;
+  }
+  const el = document.getElementById('sheet');
+  el.innerHTML = installGuide();
+  el.hidden = false;
+}
+
+function adFooter() {
+  return `<p class="contact">제휴·광고 문의 <a href="${AD_MAILTO}">${AD_MAIL}</a></p>`;
+}
 
 const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
@@ -39,7 +109,8 @@ async function runShare(fn) {
 
 // ---------- 공통 부품 ----------
 
-function screen({ eyebrow, title, right = '', body }) {
+function screen({ eyebrow, title, right = '', body, header = '' }) {
+  if (header) return `${header}<div class="stack">${body}</div>`;
   return `
     <header class="head">
       <div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1></div>
@@ -123,11 +194,11 @@ function adBanner() {
       <div class="ads-track" id="adsTrack">
         ${SAMPLE_ADS.map(
           (ad) => `
-          <div class="ad" style="background:${ad.bg};color:${ad.ink}">
+          <${ad.inquiry ? `a href="${AD_MAILTO}"` : 'div'} class="ad" style="background:${ad.bg};color:${ad.ink}">
             <div class="flex"><p class="ad-title">${ad.title}</p><p class="ad-sub">${ad.sub}</p></div>
             <span class="ad-emoji">${stk(ad.emoji)}</span>
-            <span class="ad-badge">AD · 샘플</span>
-          </div>`,
+            <span class="ad-badge">${ad.inquiry ? '광고 문의' : 'AD · 샘플'}</span>
+          </${ad.inquiry ? 'a' : 'div'}>`,
         ).join('')}
       </div>
       <div class="dots">${SAMPLE_ADS.map((_, i) => `<span class="dot${i === 0 ? ' on' : ''}"></span>`).join('')}</div>
@@ -149,6 +220,27 @@ function bindAds() {
 }
 
 // ---------- 화면 ----------
+
+/** 홈 맨 위: 오늘 날짜를 크게, 음력과 함께 */
+function todayHeader(now) {
+  const l = solarToLunar(now);
+  const lunar = l ? `음력 ${l.leap ? '윤' : ''}${l.month}월 ${l.day}일` : '';
+  const weekend = now.getDay() === 0 ? ' sun' : now.getDay() === 6 ? ' sat' : '';
+  return `
+    <header class="today">
+      <div class="today-top">
+        <p class="brand">모두의 생일</p>
+        ${addBtn}
+      </div>
+      <div class="today-date">
+        <span class="today-md"><b>${now.getMonth() + 1}</b>월 <b>${now.getDate()}</b>일</span>
+        <span class="today-side">
+          <span class="today-row"><span class="today-wd${weekend}">${WEEKDAYS[now.getDay()]}요일</span><span class="today-year">${now.getFullYear()}년</span></span>
+          ${lunar ? `<span class="today-lunar">🌙 ${lunar}</span>` : ''}
+        </span>
+      </div>
+    </header>`;
+}
 
 function homeScreen() {
   const birthdays = store.getBirthdays();
@@ -220,11 +312,10 @@ function homeScreen() {
       : '';
 
   return screen({
-    eyebrow: `${now.getMonth() + 1}월 ${now.getDate()}일 ${WEEKDAYS[now.getDay()]}요일`,
-    title: '모두의 생일',
-    right: addBtn,
+    header: todayHeader(now),
     body: `
       ${top}
+      ${installCard()}
       ${stats}
       ${linkCard({
         emoji: stk('friends'),
@@ -248,7 +339,8 @@ function homeScreen() {
           <span class="muted small">친구가 가입하면 서로의 생일을 챙길 수 있어요</span>
         </span>
         <span class="share-icon">↗</span>
-      </button>`,
+      </button>
+      ${adFooter()}`,
   });
 }
 
@@ -368,7 +460,9 @@ function meScreen() {
       <button class="btn" data-action="share-me">📣 내 생일 친구들에게 알리기</button>
       <div class="card feature"><span class="circle">${stk('letter')}</span><span class="flex"><span class="link-title">방명록</span><span class="muted small">친구들이 남긴 축하 메시지가 쌓여요</span></span><span class="pill">준비 중</span></div>
       <div class="card feature"><span class="circle">${stk('hat')}</span><span class="flex"><span class="link-title">위시리스트</span><span class="muted small">받고 싶은 선물을 담아 두세요</span></span><span class="pill">준비 중</span></div>
-      <a class="btn secondary" href="#/edit?me=1">내 생일 수정</a>`,
+      <a class="btn secondary" href="#/edit?me=1">내 생일 수정</a>
+      ${installCard()}
+      ${adFooter()}`,
   });
 }
 
@@ -539,6 +633,11 @@ view.addEventListener('click', (ev) => {
   if (action === 'share-app') runShare(shareApp);
   else if (action === 'share-me') runShare(() => shareMyBirthday(store.getProfile()));
   else if (action === 'back') goBack();
+  else if (action === 'install') onInstall();
+});
+
+document.getElementById('sheet').addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-action="close-sheet"]')) ev.currentTarget.hidden = true;
 });
 
 window.addEventListener('hashchange', () => {
