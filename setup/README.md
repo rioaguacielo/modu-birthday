@@ -1,7 +1,7 @@
 # 생일 라운지 서버 설정 (한 번만)
 
 모두의 생일 라운지는 MBTI 광장과 같은 Firebase 프로젝트(mbti-all)와 같은 카카오·네이버 로그인 서버를 같이 씁니다.
-라운지 데이터는 `bd_users`, `bd_rooms` 에만 저장되어 MBTI 광장 글과 섞이지 않아요.
+라운지·미니홈 데이터는 `bd_users`, `bd_rooms`, `bd_homes` 에만 저장되어 MBTI 광장 글과 섞이지 않아요.
 
 1. **보안 규칙**: Firebase 콘솔 › mbti-all › Firestore Database › 규칙 탭 → 기존 내용을 모두 지우고 `firestore.rules` 를 붙여 넣은 뒤 [게시].
    (MBTI 광장 규칙 + 라운지 규칙이 한 파일에 들어 있어요.)

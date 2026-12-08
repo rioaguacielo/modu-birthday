@@ -411,3 +411,28 @@ details.all hr { border: 0; border-top: 2px dashed #E0C9A6; margin: 16px 0; }
 @media (prefers-color-scheme: dark) {
   .b-like.on { background: #5A4516; color: #FFD98A; }
 }
+
+/* ---------- 생일 미니홈 ---------- */
+.hm-share { display: flex; flex-direction: column; gap: 10px; text-align: center; position: relative; }
+.hm-share::before { content: ''; position: absolute; top: -9px; left: 50%; width: 80px; height: 18px; margin-left: -40px; background: var(--tape); transform: rotate(-2deg); }
+.hm-share-t { font-family: var(--hand); font-size: 26px; margin-top: 4px; }
+.hm-list { display: flex; flex-direction: column; gap: 10px; }
+.hm-wishes { list-style: none; display: flex; flex-direction: column; }
+.hm-wish { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+.hm-wish:last-child { border-bottom: 0; }
+.hm-wish::before { content: '☐'; color: var(--accent); font-size: 18px; }
+.hm-wish-t { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; word-break: break-word; }
+.hm-claim { font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.hm-claim.on { background: #FFE9A8; color: #8A4B00; }
+.hm-claim.taken { background: var(--selected); color: var(--muted); font-weight: 600; }
+.hm-write { display: flex; flex-direction: column; gap: 10px; }
+.hm-guest { display: flex; flex-direction: column; gap: 10px; }
+.hm-note { display: flex; gap: 10px; align-items: flex-start; background: #FFFBEA; }
+.hm-note:nth-child(3n+2) { background: #FDF1EA; transform: rotate(0.5deg); }
+.hm-note:nth-child(3n) { background: #F2F6EA; transform: rotate(-0.5deg); }
+.hm-note-t { font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin-top: 2px; }
+.hm-cta { display: flex; align-items: center; gap: 12px; margin-top: 8px; text-decoration: none; color: inherit; }
+@media (prefers-color-scheme: dark) {
+  .hm-note, .hm-note:nth-child(3n+2), .hm-note:nth-child(3n) { background: var(--card); }
+  .hm-claim.on { background: #5A4516; color: #FFD98A; }
+}
