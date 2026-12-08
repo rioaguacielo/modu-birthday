@@ -1,0 +1,16 @@
+/* A. 파스텔 팝 */
+@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+:root{--text:#3B2E4A;--bg:#FFF8F1;--card:#fff;--selected:#F3ECF7;--muted:#9B8BA8;--accent:#E0568A;--accent-soft:#FFE6EF;--primary:#FF7BA9;--on-primary:#fff;--border:transparent;--grad-a:#FFB3CF;--grad-b:#C8B6FF;--on-grad:#3B2E4A;--radius:26px}
+.head h1,.hero-big,.hero-title,.link-title,.section-head h2,.stat b,.btn,.row-name,.fact b{font-family:'Jua',sans-serif;font-weight:400;letter-spacing:0}
+.card{box-shadow:0 6px 20px rgba(160,110,170,.12)}
+.hero{border-radius:32px;box-shadow:0 12px 28px rgba(224,86,138,.25)}
+.hero-deco{opacity:.9;font-size:110px;right:6px;bottom:-6px;transform:rotate(8deg)}
+.icon-btn{box-shadow:0 6px 14px rgba(255,123,169,.4)}
+.stats .stat:nth-child(1){background:#FFF1B8}.stats .stat:nth-child(2){background:#D9F5E5}.stats .stat:nth-child(3){background:#E6E0FF}
+.row:nth-child(3n+1) .avatar{background:#FFE1EC;color:#E0568A}.row:nth-child(3n+2) .avatar{background:#DDF3FF;color:#2F8BC9}.row:nth-child(3n) .avatar{background:#FFF1B8;color:#B7860B}
+.dday.today{background:var(--primary);color:#fff}.dday.soon{background:#FFE6EF}
+.circle{background:linear-gradient(135deg,#FFE1EC,#E6E0FF)}
+.invite{background:linear-gradient(135deg,#FFE1EC,#E6E0FF)}
+.eyebrow{color:#E0568A}
+.tabbar{border-radius:24px 24px 0 0;box-shadow:0 -4px 20px rgba(160,110,170,.12);border:0}
+.tabbar a.on{color:#E0568A}

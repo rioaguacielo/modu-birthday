@@ -1,0 +1,15 @@
+/* C. 볼드 나이트 */
+:root{--text:#F5F5F0;--bg:#0D0D12;--card:#1A1A22;--selected:#2A2A35;--muted:#8A8A99;--accent:#C6FF3D;--accent-soft:#232B12;--primary:#C6FF3D;--on-primary:#0D0D12;--border:#26262F;--grad-a:#C6FF3D;--grad-b:#3DFFC6;--on-grad:#0D0D12;--radius:22px}
+.head h1{font-size:34px;font-weight:900;letter-spacing:-0.04em}
+.eyebrow{color:#FF4FA3;text-transform:uppercase;letter-spacing:.05em}
+.hero{background:#C6FF3D;border-radius:28px}
+.hero-big{font-size:68px;letter-spacing:-0.05em}
+.hero-deco{opacity:1;font-size:90px;filter:drop-shadow(4px 4px 0 #0D0D12)}
+.stat b{font-size:32px;color:#C6FF3D}
+.stats .stat:nth-child(2) b{color:#FF4FA3}.stats .stat:nth-child(3) b{color:#7DD3FF}
+.link-card .circle{background:#FF4FA3}
+.dday{background:#2A2A35;color:#fff}.dday.today{background:#FF4FA3;color:#fff}.dday.soon{background:#C6FF3D;color:#0D0D12}
+.avatar{background:#2A2A35;color:#C6FF3D}
+.invite{background:#FF4FA3;color:#fff}.invite .muted,.invite .share-icon{color:#fff}
+.tabbar{background:rgba(13,13,18,.9)}
+.tabbar a.on{color:#C6FF3D}
