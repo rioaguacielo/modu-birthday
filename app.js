@@ -40,15 +40,7 @@ const canShowInstall = () => !isStandalone() && (installPrompt || isIOS || isInA
 
 function installCard() {
   if (!canShowInstall()) return '';
-  return `
-    <button class="card install" data-action="install">
-      <span class="circle">${stk('star')}</span>
-      <span class="flex">
-        <span class="link-title">홈 화면에 앱으로 추가하기</span>
-        <span class="muted small">앱처럼 바로 열고, 생일을 더 빨리 확인해요</span>
-      </span>
-      <span class="chev">›</span>
-    </button>`;
+  return `<button class="install-link" data-action="install">📲 홈 화면에 앱으로 추가</button>`;
 }
 
 function installGuide() {
