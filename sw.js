@@ -1,10 +1,10 @@
 // 앱 껍데기만 저장해 두고, 화면 파일은 항상 새 버전을 먼저 받아 와요(오프라인이면 저장본).
-const CACHE = 'modu-birthday-v6';
+const CACHE = 'modu-birthday-v7';
 const SHELL = [
   './', './index.html', './style.css', './app.js',
   './lib/birthday.js', './lib/fun.js', './lib/store.js', './lib/share.js', './lib/saju.js', './lib/fun-data.js', './lib/fortune.js', './lib/board.js', './lib/board-api.js', './lib/account.js', './lib/home.js', './config.js',
   './vendor/korean-lunar-calendar.mjs',
-  './icons/icon-192.png', './icons/icon-512.png',
+  './icons/icon-192-v2.png', './icons/icon-512-v2.png',
   ...['cake', 'gift', 'balloons', 'hat', 'letter', 'calendar', 'friends', 'moon', 'flowers', 'polaroid', 'popper', 'star'].map((n) => `./icons/stickers/${n}.webp`),
 ];
 
