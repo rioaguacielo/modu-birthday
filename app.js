@@ -1,6 +1,9 @@
 // 모두의 생일: 화면 그리기와 이동 (#/ 주소로 화면을 바꾼다)
 import { dDayLabel, formatBirthday, formatSolarDate, nextOccurrence, solarToLunar, sortByUpcoming, validateDate } from './lib/birthday.js';
-import { animalOf, daysAlive, SAME_BIRTHDAY_ESTIMATE, zodiacOfBirthday } from './lib/fun.js';
+import { animalOf, birthSolarDate, daysAlive, SAME_BIRTHDAY_ESTIMATE, zodiacOf, zodiacOfBirthday } from './lib/fun.js';
+import { ANIMAL_INFO, animalCompat, BIRTH_FLOWERS, BIRTHSTONES, ELEMENT_INFO, ILGAN, ZODIAC_INFO, zodiacCompat } from './lib/fun-data.js';
+import { dailyFortune } from './lib/fortune.js';
+import { BRANCHES, BRANCHES_HANJA, branchElement, elementCounts, sajuPillars, STEMS, STEMS_HANJA, stemElement } from './lib/saju.js';
 import * as store from './lib/store.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
 
@@ -37,15 +40,7 @@ const canShowInstall = () => !isStandalone() && (installPrompt || isIOS || isInA
 
 function installCard() {
   if (!canShowInstall()) return '';
-  return `
-    <button class="card install" data-action="install">
-      <span class="circle">${stk('star')}</span>
-      <span class="flex">
-        <span class="link-title">홈 화면에 앱으로 추가하기</span>
-        <span class="muted small">앱처럼 바로 열고, 생일을 더 빨리 확인해요</span>
-      </span>
-      <span class="chev">›</span>
-    </button>`;
+  return `<button class="install-link" data-action="install">📲 홈 화면에 앱으로 추가</button>`;
 }
 
 function installGuide() {
@@ -315,7 +310,6 @@ function homeScreen() {
     header: todayHeader(now),
     body: `
       ${top}
-      ${installCard()}
       ${stats}
       ${linkCard({
         emoji: stk('friends'),
@@ -324,6 +318,11 @@ function homeScreen() {
         note: profile ? '인구 ÷ 365 추정 · 생일 라운지에서 만나요' : '내 생일 등록하고 확인하기',
         href: profile ? '#/lounge' : '#/edit?me=1',
       })}
+      ${
+        profile
+          ? linkCard({ emoji: stk('moon'), label: '오늘의 운세', title: `${dailyFortune(profile).score}점 · 별자리·사주 보기`, href: '#/fun' })
+          : ''
+      }
       ${linkCard({
         emoji: stk('gift'),
         label: mine ? '내 생일까지' : '내 미니홈',
@@ -340,6 +339,7 @@ function homeScreen() {
         </span>
         <span class="share-icon">↗</span>
       </button>
+      ${installCard()}
       ${adFooter()}`,
   });
 }
@@ -506,6 +506,12 @@ function editScreen(params) {
         </div>
         <label class="field"><span class="label">출생 연도 <small>선택 · 나이 계산용</small></span>
           <input name="year" inputmode="numeric" maxlength="4" placeholder="예: 1985" value="${e.year ?? ''}"></label>
+        ${
+          isMe
+            ? `<label class="field"><span class="label">태어난 시간 <small>선택 · 사주 시주용</small></span>
+                <input name="time" type="time" value="${e.time ?? ''}"></label>`
+            : ''
+        }
       </div>
       <div class="card group">
         <label class="field"><span class="label">메모 <small>선택</small></span>
@@ -588,6 +594,7 @@ function bindEdit(params) {
       year: y,
       memo: fields.memo.value.trim() || undefined,
     };
+    if (isMe && fields.time?.value) input.time = fields.time.value;
     if (isMe) store.saveProfile(input);
     else if (id && existing) store.updateBirthday(id, input);
     else store.addBirthday(input);
@@ -603,9 +610,236 @@ function bindEdit(params) {
   });
 }
 
+// ---------- 재미 ----------
+
+const starsText = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const EL_CLASS = ['wood', 'fire', 'earth', 'metal', 'water'];
+
+/** 내 생일의 양력 날짜. 음력인데 연도가 없으면 null */
+function mySolar(p) {
+  if (p.calendar === 'solar') return { month: p.month, day: p.day, year: p.year };
+  const d = birthSolarDate(p);
+  return d ? { month: d.getMonth() + 1, day: d.getDate(), year: d.getFullYear() } : null;
+}
+
+function fortuneCard(p) {
+  const f = dailyFortune(p);
+  const now = new Date();
+  return `
+    <section class="card fortune">
+      <span class="tape-top"></span>
+      <div class="fortune-head">
+        <div>
+          <p class="muted small">${now.getMonth() + 1}월 ${now.getDate()}일 오늘의 운세</p>
+          <p class="fortune-score">${f.score}<small>점</small></p>
+        </div>
+        <span class="fortune-stk">${stk('moon')}</span>
+      </div>
+      <p class="fortune-line">“${f.line}”</p>
+      <div class="fortune-parts">
+        ${f.parts.map((x) => `<span><b>${x.label}</b><i>${starsText(x.stars)}</i></span>`).join('')}
+      </div>
+      <div class="lucky">
+        <span>🎨 행운의 색 <b>${f.color}</b></span>
+        <span>🔢 행운의 숫자 <b>${f.number}</b></span>
+        <span>🎁 행운의 물건 <b>${f.item}</b></span>
+      </div>
+    </section>`;
+}
+
+function zodiacDetail(name, mine = false) {
+  const z = ZODIAC_INFO[name];
+  return `
+    <div class="z-detail">
+      <div class="z-top"><span class="z-sym">${z.sym}</span>
+        <div><p class="z-name">${mine ? '내 별자리 · ' : ''}${name}</p><p class="muted small">${z.dates}</p></div></div>
+      <div class="tags"><span>${z.element}의 별자리</span><span>수호성 ${z.planet}</span><span>#${z.keyword}</span></div>
+      <p>${z.about}</p>
+      <dl class="facts-list">
+        <dt>장점</dt><dd>${z.good}</dd>
+        <dt>단점</dt><dd>${z.bad}</dd>
+        <dt>연애</dt><dd>${z.love}</dd>
+        <dt>잘 맞는 별자리</dt><dd>${z.match.join(', ')}</dd>
+      </dl>
+    </div>`;
+}
+
+function animalDetail(name, mine = false) {
+  const a = ANIMAL_INFO[name];
+  return `
+    <div class="z-detail">
+      <p class="z-name">${mine ? '내 띠 · ' : ''}${name}띠</p>
+      <p>${a.about}</p>
+      <dl class="facts-list">
+        <dt>장점</dt><dd>${a.good}</dd>
+        <dt>잘 맞는 띠</dt><dd>${a.match.map((x) => `${x}띠`).join(', ')}</dd>
+        <dt>조심할 띠</dt><dd>${a.clash}띠</dd>
+      </dl>
+    </div>`;
+}
+
+function sajuCard(p, solar) {
+  if (!solar?.year) {
+    return `<section class="card"><p class="sec-title">${stk('star')} 내 사주 팔자</p>
+      <p class="muted">출생 연도를 넣으면 사주를 볼 수 있어요.</p>
+      <a class="btn secondary" href="#/edit?me=1">출생 연도 넣기</a></section>`;
+  }
+  let minutes = null;
+  if (p.time) {
+    const [h, m] = p.time.split(':').map(Number);
+    minutes = h * 60 + m;
+  }
+  const ps = sajuPillars(solar, minutes);
+  const cols = [
+    ['시주', ps.hour],
+    ['일주', ps.day],
+    ['월주', ps.month],
+    ['년주', ps.year],
+  ];
+  const cell = (hanja, han, el) => `<span class="gz ${EL_CLASS[el]}"><b>${hanja}</b><small>${han}</small></span>`;
+  const grid = cols
+    .map(
+      ([label, x]) => `
+      <div class="pillar${label === '일주' ? ' me' : ''}">
+        <span class="pillar-label">${label}</span>
+        ${x ? cell(STEMS_HANJA[x.stem], STEMS[x.stem], stemElement(x.stem)) + cell(BRANCHES_HANJA[x.branch], BRANCHES[x.branch], branchElement(x.branch)) : '<span class="gz empty">?</span><span class="gz empty">?</span>'}
+      </div>`,
+    )
+    .join('');
+  const counts = elementCounts(ps);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const max = Math.max(...counts);
+  const strong = counts.map((c, i) => (c === max ? i : -1)).filter((i) => i >= 0);
+  const missing = counts.map((c, i) => (c === 0 ? i : -1)).filter((i) => i >= 0);
+  const ilgan = ILGAN[ps.day.stem];
+  const bars = counts
+    .map(
+      (c, i) => `<div class="el-row"><span>${ELEMENT_INFO[i].name}</span>
+        <span class="el-bar"><i style="width:${(c / total) * 100}%;background:${ELEMENT_INFO[i].color}"></i></span><b>${c}</b></div>`,
+    )
+    .join('');
+  return `
+    <section class="card saju">
+      <p class="sec-title">${stk('star')} 내 사주 팔자</p>
+      <div class="pillars">${grid}</div>
+      ${!ps.hour ? '<p class="muted small center">태어난 시간을 넣으면 시주까지 볼 수 있어요. <a href="#/edit?me=1">시간 넣기</a></p>' : ''}
+      <div class="ilgan">
+        <p class="muted small">나를 나타내는 글자(일간)</p>
+        <p class="z-name">${STEMS[ps.day.stem]}${ELEMENT_INFO[stemElement(ps.day.stem)].name.charAt(0)} · ${ilgan.image}</p>
+        <p>${ilgan.about}</p>
+      </div>
+      <p class="sub-title">오행 분포</p>
+      <div class="el-bars">${bars}</div>
+      <p>${strong.map((i) => `<b>${ELEMENT_INFO[i].name}</b>`).join(', ')} 기운이 가장 강해요. ${ELEMENT_INFO[strong[0]].many}</p>
+      ${missing.length ? `<p>${missing.map((i) => `<b>${ELEMENT_INFO[i].name}</b>`).join(', ')} 기운이 없어요. ${ELEMENT_INFO[missing[0]].few}</p>` : '<p>다섯 가지 기운이 모두 있는 고른 사주예요.</p>'}
+      ${ps.nearTerm ? '<p class="muted small">절기가 바뀌는 날 무렵에 태어나서, 태어난 시각에 따라 월주가 달라질 수 있어요.</p>' : ''}
+      <p class="muted small">입춘·절기 기준, 한국 표준시에서 30분 늦춘 시(時)로 계산했어요. 재미로만 봐 주세요.</p>
+    </section>`;
+}
+
+function compatCard(p) {
+  const people = store.getBirthdays();
+  if (people.length === 0) {
+    return `<section class="card"><p class="sec-title">${stk('friends')} 생일 궁합</p>
+      <p class="muted">생일을 등록한 사람과 궁합을 볼 수 있어요.</p><a class="btn secondary" href="#/edit">생일 추가</a></section>`;
+  }
+  return `
+    <section class="card">
+      <p class="sec-title">${stk('friends')} 생일 궁합</p>
+      <select id="compatSel" class="select">
+        <option value="">누구와 볼까요?</option>
+        ${people.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}${b.relation ? ` (${esc(b.relation)})` : ''}</option>`).join('')}
+      </select>
+      <div id="compatOut"></div>
+    </section>`;
+}
+
+function compatResult(me, other) {
+  const zA = zodiacOfBirthday(me)?.name;
+  const zB = zodiacOfBirthday(other)?.name;
+  const aA = animalOf(me)?.name;
+  const aB = animalOf(other)?.name;
+  const zc = zA && zB ? zodiacCompat(zA, zB) : null;
+  const ac = aA && aB ? animalCompat(aA, aB) : null;
+  const scores = [zc?.score, ac?.score].filter(Boolean);
+  if (!scores.length) return '<p class="muted">두 사람 모두 별자리나 띠를 알아야 볼 수 있어요. (음력 생일은 출생 연도가 필요해요)</p>';
+  const score = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  return `
+    <div class="compat">
+      <p class="compat-score">${score}<small>점</small></p>
+      ${zc ? `<p><b>${zA} × ${zB}</b><br>${zc.text}</p>` : ''}
+      ${ac ? `<p><b>${aA}띠 × ${aB}띠</b><br>${ac.text}</p>` : ''}
+    </div>`;
+}
+
+function funScreen() {
+  const p = store.getProfile();
+  if (!p) {
+    return screen({
+      eyebrow: '별자리 · 사주 · 운세',
+      title: '재미',
+      body: empty({ emoji: stk('moon'), title: '내 생일을 먼저 알려 주세요', desc: '별자리, 띠, 사주, 오늘의 운세를 알려 드려요.', action: '내 생일 등록하기', href: '#/edit?me=1' }),
+    });
+  }
+  const solar = mySolar(p);
+  const zodiac = solar ? zodiacOf(solar.month, solar.day).name : null;
+  const animal = animalOf(p)?.name;
+  const month = solar?.month;
+  const all = (title, inner) => `<details class="card all"><summary>${title}</summary>${inner}</details>`;
+
+  return screen({
+    eyebrow: '별자리 · 사주 · 운세 · 탄생석',
+    title: '재미로 보는 내 생일',
+    body: `
+      ${fortuneCard(p)}
+      <section class="card">
+        <p class="sec-title">${stk('moon')} 별자리</p>
+        ${zodiac ? zodiacDetail(zodiac, true) : '<p class="muted">음력 생일은 출생 연도를 넣으면 별자리를 알 수 있어요.</p>'}
+      </section>
+      <section class="card">
+        <p class="sec-title">${stk('hat')} 띠</p>
+        ${animal ? animalDetail(animal, true) : '<p class="muted">출생 연도를 넣으면 띠를 알 수 있어요.</p>'}
+      </section>
+      ${
+        month
+          ? `<section class="card birth">
+              <p class="sec-title">${stk('flowers')} ${month}월의 탄생석 · 탄생화</p>
+              <div class="birth-row">
+                <div class="gem"><span class="gem-dot" style="background:${BIRTHSTONES[month - 1].color}"></span>
+                  <b>${BIRTHSTONES[month - 1].name}</b><span class="muted small">${BIRTHSTONES[month - 1].meaning}</span></div>
+                <div class="gem"><span class="gem-flower">${stk('flowers')}</span>
+                  <b>${BIRTH_FLOWERS[month - 1].name}</b><span class="muted small">${BIRTH_FLOWERS[month - 1].meaning}</span></div>
+              </div>
+            </section>`
+          : ''
+      }
+      ${sajuCard(p, solar)}
+      ${compatCard(p)}
+      ${sectionHead('모두 보기')}
+      ${all('12별자리', Object.keys(ZODIAC_INFO).map((n) => zodiacDetail(n)).join('<hr>'))}
+      ${all('12띠', Object.keys(ANIMAL_INFO).map((n) => animalDetail(n)).join('<hr>'))}
+      ${all(
+        '월별 탄생석 · 탄생화',
+        `<table class="months"><tr><th>월</th><th>탄생석</th><th>탄생화</th></tr>${BIRTHSTONES.map(
+          (g, i) => `<tr><td>${i + 1}월</td><td><span class="gem-dot sm" style="background:${g.color}"></span>${g.name}<br><small>${g.meaning}</small></td><td>${BIRTH_FLOWERS[i].name}<br><small>${BIRTH_FLOWERS[i].meaning}</small></td></tr>`,
+        ).join('')}</table>`,
+      )}
+      <p class="muted small center">별자리·띠·사주·운세는 전해 내려오는 해석을 재미로 정리한 거예요.</p>`,
+  });
+}
+
+function bindFun() {
+  const sel = document.getElementById('compatSel');
+  if (!sel) return;
+  sel.addEventListener('change', () => {
+    const other = store.getBirthday(sel.value);
+    document.getElementById('compatOut').innerHTML = other ? compatResult(store.getProfile(), other) : '';
+  });
+}
+
 // ---------- 이동 ----------
 
-const ROUTES = { '': homeScreen, list: listScreen, lounge: loungeScreen, me: meScreen, edit: editScreen };
+const ROUTES = { '': homeScreen, list: listScreen, fun: funScreen, lounge: loungeScreen, me: meScreen, edit: editScreen };
 let depth = 0; // 앱 안에서 이동한 횟수. 0이면 뒤로 갈 곳이 없어 홈으로 간다.
 
 function goBack() {
@@ -624,6 +858,7 @@ function render() {
   window.scrollTo(0, 0);
   if (key === '') bindAds();
   if (key === 'edit') bindEdit(params);
+  if (key === 'fun') bindFun();
 }
 
 view.addEventListener('click', (ev) => {
