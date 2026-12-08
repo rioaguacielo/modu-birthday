@@ -242,3 +242,11 @@ body { background-image: radial-gradient(var(--dot) 1px, transparent 1px); backg
 .tabbar a span .sticker { width: 28px; height: 28px; }
 .section-head h2::after { content: ''; display: block; height: 8px; margin-top: -10px; background: var(--tape); border-radius: 2px; }
 .section-head h2 { display: inline-block; }
+.hero { padding-right: 128px; min-height: 150px; }
+.hero-deco { top: 50%; bottom: auto; right: 10px; transform: translateY(-50%) rotate(8deg); }
+.hero-deco .sticker { width: 112px; height: 112px; }
+.stat b, .dday, .row-name small, .fact b { font-family: 'Pretendard Variable', Pretendard, sans-serif; font-weight: 800; }
+.stat b { font-size: 26px; }
+.dday { font-size: 14px; }
+.fact b { font-size: 15px; }
+.row-name small { font-size: 12px; font-weight: 600; }
