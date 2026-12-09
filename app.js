@@ -277,6 +277,18 @@ function homeScreen() {
         (b.calendar === 'lunar' ? ` · ${formatBirthday(b).replace(/ \d+년/, '')}` : '') +
         (o.age !== undefined ? ` · ${o.age}번째 생일` : ''),
     });
+  } else if (profile) {
+    // 내 생일은 저장돼 있고 아직 친구 생일이 없을 때: 다시 등록하라고 하지 않고 내 생일을 보여 준다
+    top = hero({
+      deco: stk('cake'),
+      label: mine.daysLeft === 0 ? '오늘은 내 생일!' : '내 생일까지',
+      big: dDayLabel(mine.daysLeft),
+      title: `${esc(profile.name || '나')}님, 반가워요`,
+      sub: formatSolarDate(mine.date) + (profile.calendar === 'lunar' ? ` · ${formatBirthday(profile).replace(/ \d+년/, '')}` : ''),
+      extra: `
+        <a class="btn light" href="#/edit">친구 생일 추가하기</a>
+        <a class="restore-link" href="#/edit?me=1">내 생일 수정</a>`,
+    });
   } else {
     top = hero({
       deco: stk('balloons'),
@@ -288,7 +300,7 @@ function homeScreen() {
           <li>✓ 친구가 몰래 찜하는 위시리스트</li>
         </ul>
         <a class="btn light" href="#/edit?me=1">내 생일 넣고 입장하기</a>
-        <a class="restore-link" href="#/restore">전에 쓰던 기록 불러오기</a>`,
+        <a class="restore-link" href="#/restore">이미 써 봤다면? 로그인하기</a>`,
     });
   }
 
@@ -409,7 +421,7 @@ const RESTORE_LINK = '<a class="restore-link center" href="#/restore">전에 쓰
 
 function restoreScreen() {
   return `
-    <header class="head"><div><p class="eyebrow">로그인하면 어디서든 그대로</p><h1>기록 불러오기</h1></div></header>
+    <header class="head"><div><p class="eyebrow">로그인하면 어디서든 그대로</p><h1>로그인하고 불러오기</h1></div></header>
     <div class="stack board" id="restore"><div class="card empty"><p class="muted">불러오는 중…</p></div></div>`;
 }
 
