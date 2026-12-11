@@ -7,7 +7,8 @@ import { BRANCHES, BRANCHES_HANJA, branchElement, elementCounts, sajuPillars, ST
 import * as store from './lib/store.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
 import { mountBoard, unmountBoard } from './lib/board.js';
-import { takeSocialReturn } from './lib/account.js';
+import { api as accountApi, login as accountLogin, loginCard, takeSocialReturn } from './lib/account.js';
+import { initSync, startSync } from './lib/sync.js';
 import { mountFriendHome, mountMyHome, unmountHome } from './lib/home.js';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -276,6 +277,18 @@ function homeScreen() {
         (b.calendar === 'lunar' ? ` · ${formatBirthday(b).replace(/ \d+년/, '')}` : '') +
         (o.age !== undefined ? ` · ${o.age}번째 생일` : ''),
     });
+  } else if (profile) {
+    // 내 생일은 저장돼 있고 아직 친구 생일이 없을 때: 다시 등록하라고 하지 않고 내 생일을 보여 준다
+    top = hero({
+      deco: stk('cake'),
+      label: mine.daysLeft === 0 ? '오늘은 내 생일!' : '내 생일까지',
+      big: dDayLabel(mine.daysLeft),
+      title: `${esc(profile.name || '나')}님, 반가워요`,
+      sub: formatSolarDate(mine.date) + (profile.calendar === 'lunar' ? ` · ${formatBirthday(profile).replace(/ \d+년/, '')}` : ''),
+      extra: `
+        <a class="btn light" href="#/edit">친구 생일 추가하기</a>
+        <a class="restore-link" href="#/edit?me=1">내 생일 수정</a>`,
+    });
   } else {
     top = hero({
       deco: stk('balloons'),
@@ -286,7 +299,8 @@ function homeScreen() {
           <li>✓ 사주·별자리·탄생화 보기</li>
           <li>✓ 친구가 몰래 찜하는 위시리스트</li>
         </ul>
-        <a class="btn light" href="#/edit?me=1">내 생일 넣고 입장하기</a>`,
+        <a class="btn light" href="#/edit?me=1">내 생일 넣고 입장하기</a>
+        <a class="restore-link" href="#/restore">이미 써 봤다면? 로그인하기</a>`,
     });
   }
 
@@ -380,7 +394,7 @@ function loungeScreen() {
         desc: '같은 날 태어난 사람들이 모인 라운지로 안내해 드려요.',
         action: '내 생일 등록하기',
         href: '#/edit?me=1',
-      }),
+      }) + RESTORE_LINK,
     });
   }
   const label = myLabel(profile);
@@ -403,6 +417,28 @@ function loungeScreen() {
   });
 }
 
+const RESTORE_LINK = '<a class="restore-link center" href="#/restore">전에 쓰던 기록 불러오기</a>';
+
+function restoreScreen() {
+  return `
+    <header class="head"><div><p class="eyebrow">로그인하면 어디서든 그대로</p><h1>로그인하고 불러오기</h1></div></header>
+    <div class="stack board" id="restore"><div class="card empty"><p class="muted">불러오는 중…</p></div></div>`;
+}
+
+async function bindRestore() {
+  const el = document.getElementById('restore');
+  startSync();
+  const a = await accountApi(toast);
+  if (!document.body.contains(el)) return;
+  const off = a.onAuth((u) => {
+    if (!document.body.contains(el)) return off && off();
+    el.innerHTML = u
+      ? `<div class="card empty"><p class="empty-title">로그인되어 있어요</p><p class="muted">저장해 둔 기록이 있으면 자동으로 불러와요. 이제 이 기기에서 바꾼 내용도 계정에 저장돼요.</p><a class="btn" href="#/">홈으로</a></div>`
+      : loginCard(a, '전에 쓰던 기록 불러오기', '라운지나 미니홈에서 로그인했던 계정으로 들어오면 내 생일과 생일 목록을 불러와요.');
+  });
+  el.onclick = (ev) => { const b = ev.target.closest('[data-b="login"]'); if (b) accountLogin(a, b.dataset.p, toast); };
+}
+
 function friendHomeScreen() {
   return `
     <header class="head"><div><p class="eyebrow">모두의 생일</p><h1>생일 미니홈</h1></div></header>
@@ -421,7 +457,7 @@ function meScreen() {
         desc: '생일 페이지를 만들고 친구들의 축하를 모아 보세요.',
         action: '내 생일 등록하기',
         href: '#/edit?me=1',
-      }),
+      }) + RESTORE_LINK,
     });
   }
   const occ = nextOccurrence(profile);
@@ -841,7 +877,7 @@ function bindFun() {
 
 // ---------- 이동 ----------
 
-const ROUTES = { '': homeScreen, list: listScreen, fun: funScreen, lounge: loungeScreen, me: meScreen, edit: editScreen, home: friendHomeScreen };
+const ROUTES = { '': homeScreen, list: listScreen, fun: funScreen, lounge: loungeScreen, me: meScreen, edit: editScreen, home: friendHomeScreen, restore: restoreScreen };
 let depth = 0; // 앱 안에서 이동한 횟수. 0이면 뒤로 갈 곳이 없어 홈으로 간다.
 
 function goBack() {
@@ -865,10 +901,11 @@ function render() {
   if (key === '') bindAds();
   if (key === 'edit') bindEdit(params);
   if (key === 'fun') bindFun();
+  if (key === 'restore') bindRestore();
   const board = document.getElementById('board');
-  if (board) mountBoard(board, { appProfile: store.getProfile(), toast });
+  if (board) { startSync(); mountBoard(board, { appProfile: store.getProfile(), toast }); }
   const mine = document.getElementById('minihome');
-  if (mine) mountMyHome(mine, { appProfile: store.getProfile(), toast });
+  if (mine) { startSync(); mountMyHome(mine, { appProfile: store.getProfile(), toast }); }
   const friend = document.getElementById('friendhome');
   if (friend) mountFriendHome(friend, params.get('id'), { toast, appProfile: store.getProfile() });
 }
@@ -888,6 +925,7 @@ document.getElementById('sheet').addEventListener('click', (ev) => {
 });
 
 takeSocialReturn();
+initSync({ toast, onRestore: () => (location.hash.startsWith('#/restore') ? location.replace('#/') : render()) });
 window.addEventListener('hashchange', () => {
   depth++;
   render();

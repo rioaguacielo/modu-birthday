@@ -245,5 +245,15 @@ service cloud.firestore {
         allow delete: if signedIn() && resource.data.uid == me();
       }
     }
+      // 내 생일·생일 목록 백업 (나만 읽고 씀)
+    match /bd_private/{uid} {
+      allow read, delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['profile', 'birthdays', 'updatedAt'])
+        && (request.resource.data.profile == null || request.resource.data.profile is map)
+        && request.resource.data.birthdays is list
+        && request.resource.data.birthdays.size() <= 500
+        && request.resource.data.updatedAt == request.time;
+    }
   }
 }
