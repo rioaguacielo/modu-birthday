@@ -8,7 +8,7 @@ import * as store from './lib/store.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
 import { mountBoard, unmountBoard } from './lib/board.js';
 import { api as accountApi, login as accountLogin, loginCard, takeSocialReturn } from './lib/account.js';
-import { initSync, startSync } from './lib/sync.js';
+import { initSync, startSync, isLoading as syncLoading } from './lib/sync.js';
 import { mountFriendHome, mountMyHome, unmountHome } from './lib/home.js';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -289,6 +289,13 @@ function homeScreen() {
         <a class="btn light" href="#/edit">친구 생일 추가하기</a>
         <a class="restore-link" href="#/edit?me=1">내 생일 수정</a>`,
     });
+  } else if (syncLoading()) {
+    // 로그인돼 있고 서버에서 내 생일을 불러오는 중: "생일 넣고 입장하기"를 보여 주지 않는다
+    top = hero({
+      deco: stk('balloons'),
+      title: '내 생일 불러오는 중…',
+      sub: '로그인한 계정에 저장해 둔 생일을 가져오고 있어요',
+    });
   } else {
     top = hero({
       deco: stk('balloons'),
@@ -384,6 +391,13 @@ function listScreen() {
 
 function loungeScreen() {
   const profile = store.getProfile();
+  if (!profile && syncLoading()) {
+    return screen({
+      eyebrow: '나와 생일이 같은 사람들',
+      title: '생일 라운지',
+      body: empty({ emoji: stk('friends'), title: '내 생일 불러오는 중…', desc: '로그인한 계정에 저장해 둔 생일을 가져오고 있어요.' }),
+    });
+  }
   if (!profile) {
     return screen({
       eyebrow: '나와 생일이 같은 사람들',
@@ -447,6 +461,13 @@ function friendHomeScreen() {
 
 function meScreen() {
   const profile = store.getProfile();
+  if (!profile && syncLoading()) {
+    return screen({
+      eyebrow: '나만의 생일 페이지',
+      title: '내 미니홈',
+      body: empty({ emoji: stk('gift'), title: '내 생일 불러오는 중…', desc: '로그인한 계정에 저장해 둔 생일을 가져오고 있어요.' }),
+    });
+  }
   if (!profile) {
     return screen({
       eyebrow: '나만의 생일 페이지',
@@ -925,7 +946,12 @@ document.getElementById('sheet').addEventListener('click', (ev) => {
 });
 
 takeSocialReturn();
-initSync({ toast, onRestore: () => (location.hash.startsWith('#/restore') ? location.replace('#/') : render()) });
+initSync({
+  toast,
+  onRestore: () => (location.hash.startsWith('#/restore') ? location.replace('#/') : render()),
+  // 불러오는 중 표시를 켜고 끌 때: 홈·라운지만 다시 그린다
+  refresh: () => { const k = (location.hash.match(/^#\/([a-z]*)/) || [])[1] || ''; if (k === '' || k === 'lounge' || k === 'me') render(); },
+});
 window.addEventListener('hashchange', () => {
   depth++;
   render();
