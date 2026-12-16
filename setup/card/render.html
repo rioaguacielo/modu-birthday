@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="gf.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--text:#3A2F25;--muted:#8A7B68;--accent:#C2572B;--yellow:#F2C94C;--card:#FFFDF8;--tape:rgba(242,201,76,.6);--tape2:rgba(194,87,43,.28)}
+body{width:1200px;height:630px;overflow:hidden;position:relative;color:var(--text);
+ background:#F7F0E3;background-image:radial-gradient(#E3D6BE 1.6px,transparent 1.6px);background-size:26px 26px;
+ font-family:"Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif}
+.h{font-family:"Gamja Flower",cursive;letter-spacing:-.01em}
+.abs{position:absolute}
+.mk{background:linear-gradient(transparent 55%,rgba(242,201,76,.75) 55%,rgba(242,201,76,.75) 92%,transparent 92%);padding:0 6px}
+.card{position:absolute;background:var(--card);border-radius:8px;box-shadow:5px 7px 0 rgba(58,47,37,.14)}
+.tape{position:absolute;height:40px;border-radius:2px}
+.tag{font-family:"Gamja Flower",cursive;font-size:36px;background:var(--card);border:2.5px dashed #D9C9AC;border-radius:10px;padding:6px 20px 8px}
+.brand{font-family:"Gamja Flower",cursive;font-size:38px;color:var(--accent);display:flex;align-items:center;gap:10px}
+.brand i{display:inline-block;width:44px;height:44px;border-radius:12px;background:#FF5A6E;position:relative;transform:rotate(-6deg);box-shadow:2px 3px 0 rgba(58,47,37,.15)}
+.brand i:after{content:"";position:absolute;left:9px;right:9px;bottom:9px;height:15px;background:#fff;border-radius:4px}
+img.s{position:absolute;filter:drop-shadow(3px 4px 0 rgba(58,47,37,.12))}
+</style></head><body><div id="root"></div>
+<script>
+const S=(n,x,y,w,r=0)=>`<img class="s" src="stickers/${n}.webp" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg)">`;
+const brand=`<div class="brand abs" style="left:70px;top:52px"><i></i>모두의 생일</div>`;
+const cards={
+invite:`${brand}
+ <div class="h abs" style="left:70px;top:130px;font-size:82px;line-height:1.08">나랑 생일 같은 사람,<br><span class="mk">여기 다 모였다</span></div>
+ <div class="abs" style="left:72px;top:400px;display:flex;gap:16px;flex-wrap:wrap;width:620px">
+   <div class="tag" style="transform:rotate(-2deg)">같은 생일끼리 맞아맞아</div>
+   <div class="tag" style="transform:rotate(1.5deg)">사주·별자리·탄생화</div>
+ </div>
+ <div class="card" style="left:770px;top:90px;width:340px;height:400px;transform:rotate(3.5deg);padding:24px">
+   <div class="tape" style="width:140px;left:100px;top:-20px;background:var(--tape);transform:rotate(-4deg)"></div>
+   <div style="background:#F3E6CF;height:270px;border-radius:4px;position:relative">${S('cake',45,18,250)}</div>
+   <div class="h" style="text-align:center;font-size:38px;margin-top:22px">오늘 누구 생일? 🎂</div>
+ </div>
+ ${S('balloons',680,40,120,-10)}${S('popper',1060,410,120,12)}${S('star',1110,40,60,0)}${S('friends',520,470,170,-4)}`,
+me:`${brand}
+ <div class="h abs" style="left:70px;top:130px;font-size:90px;line-height:1.08">내 생일,<br><span class="mk">잊지 말고 축하해 줘!</span></div>
+ <div class="abs" style="left:72px;top:410px;display:flex;gap:16px">
+   <div class="tag" style="transform:rotate(-1.5deg)">생일 등록하고 서로 챙기기</div>
+ </div>
+ <div class="card" style="left:790px;top:80px;width:320px;height:410px;transform:rotate(-3deg);padding:22px">
+   <div class="tape" style="width:140px;left:90px;top:-20px;background:var(--tape2);transform:rotate(3deg)"></div>
+   <div style="background:#FBE1D6;height:290px;border-radius:4px;position:relative">${S('calendar',40,30,240)}</div>
+   <div class="h" style="text-align:center;font-size:38px;margin-top:18px">D-DAY 두근두근 💌</div>
+ </div>
+ ${S('gift',640,400,170,-6)}${S('hat',700,40,110,-14)}${S('popper',1080,420,110,10)}${S('star',1120,30,56)}`,
+home:`${brand}
+ <div class="h abs" style="left:70px;top:130px;font-size:90px;line-height:1.08">생일 미니홈에<br><span class="mk">놀러 와!</span></div>
+ <div class="abs" style="left:72px;top:400px;display:flex;gap:16px;flex-wrap:wrap;width:640px">
+   <div class="tag" style="transform:rotate(-2deg)">방명록에 축하 한마디</div>
+   <div class="tag" style="transform:rotate(1.5deg)">위시리스트 구경</div>
+ </div>
+ <div class="card" style="left:780px;top:84px;width:330px;height:405px;transform:rotate(3deg);padding:22px">
+   <div class="tape" style="width:140px;left:95px;top:-20px;background:var(--tape);transform:rotate(-3deg)"></div>
+   <div style="background:#E4ECD6;height:285px;border-radius:4px;position:relative">${S('flowers',55,10,200)}</div>
+   <div class="h" style="text-align:center;font-size:38px;margin-top:20px">축하 편지 남겨 줘</div>
+ </div>
+ ${S('letter',620,450,180,-8)}${S('moon',690,30,110,-6)}${S('star',1120,32,56)}${S('balloons',1080,380,100,10)}`
+};
+document.getElementById('root').innerHTML=cards[new URLSearchParams(location.search).get('t')||'invite'];
+</script></body></html>
