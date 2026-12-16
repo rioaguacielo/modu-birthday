@@ -463,3 +463,6 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .sh-ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 24px; background: var(--selected); border: 2px solid var(--border); box-shadow: var(--shadow); }
 .sh-ic.kakao { background: #FEE500; border-color: #E8D000; }
 .sh-grid button:active .sh-ic { transform: translate(1px, 2px); box-shadow: none; }
+.notice-card { background: #FFF7D6; border: 2px dashed #E9C46A; }
+@media (prefers-color-scheme: dark) { .notice-card { background: var(--card); } }
+.hm-hero .btn.light { margin-top: 12px; }

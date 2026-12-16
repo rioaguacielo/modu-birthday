@@ -525,13 +525,26 @@ function meScreen() {
   });
 }
 
+/** 친구가 보낸 생일 링크(#/edit?add=1&n=…&c=…&m=…&d=…)에서 미리 채울 값 */
+function sharedBirthday(params) {
+  if (params.get('add') !== '1' || params.get('me') === '1' || params.get('id')) return null;
+  const name = (params.get('n') || '').trim().slice(0, 30);
+  const calendar = params.get('c') === 'lunar' ? 'lunar' : 'solar';
+  const month = Number(params.get('m'));
+  const day = Number(params.get('d'));
+  if (!name || validateDate(calendar, month, day)) return null;
+  const dup = store.getBirthdays().find((b) => b.name === name && b.month === month && b.day === day && (b.calendar ?? 'solar') === calendar);
+  return { name, calendar, month, day, dup };
+}
+
 function editScreen(params) {
   const isMe = params.get('me') === '1';
   const id = params.get('id');
   const existing = isMe ? store.getProfile() : id ? store.getBirthday(id) : null;
-  const e = existing ?? {};
+  const shared = existing ? null : sharedBirthday(params);
+  const e = existing ?? shared ?? {};
   const cal = e.calendar ?? 'solar';
-  const title = isMe ? '내 생일' : existing ? '생일 수정' : '생일 추가';
+  const title = isMe ? '내 생일' : existing ? '생일 수정' : shared ? '친구 생일 저장' : '생일 추가';
 
   return `
     <header class="head sub">
@@ -540,6 +553,13 @@ function editScreen(params) {
       <span></span>
     </header>
     <form class="stack" id="editForm" novalidate>
+      ${
+        shared
+          ? `<div class="card notice-card"><p class="empty-title">🎁 ${esc(shared.name)}님이 생일을 보냈어요</p><p class="muted small">${
+              shared.dup ? '이미 내 생일 목록에 있어요. 그래도 저장하면 하나 더 들어가요.' : '관계를 고르고 저장하면 내 생일 목록에 들어가요. 저장하기 전에는 아무것도 들어가지 않아요.'
+            }</p></div>`
+          : ''
+      }
       <div class="card group">
         <label class="field"><span class="label">이름</span>
           <input name="name" value="${esc(e.name)}" placeholder="예: 엄마, 김민수" autocomplete="off" maxlength="30"></label>
@@ -588,7 +608,8 @@ function bindEdit(params) {
   const isMe = params.get('me') === '1';
   const id = params.get('id');
   const existing = isMe ? store.getProfile() : id ? store.getBirthday(id) : null;
-  let calendar = existing?.calendar ?? 'solar';
+  const shared = existing ? null : sharedBirthday(params);
+  let calendar = existing?.calendar ?? shared?.calendar ?? 'solar';
   let relation = existing?.relation ?? '';
   const hint = document.getElementById('dateHint');
   const errorEl = document.getElementById('formError');
@@ -657,8 +678,9 @@ function bindEdit(params) {
     if (isMe) store.saveProfile(input);
     else if (id && existing) store.updateBirthday(id, input);
     else store.addBirthday(input);
-    toast('저장했어요');
-    goBack();
+    toast(shared ? `${name}님 생일을 내 목록에 저장했어요` : '저장했어요');
+    if (shared) location.replace('#/list');
+    else goBack();
   });
 
   form.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
