@@ -250,7 +250,8 @@ service cloud.firestore {
     match /bd_private/{uid} {
       allow read, delete: if signedIn() && me() == uid;
       allow create, update: if signedIn() && me() == uid
-        && request.resource.data.keys().hasOnly(['profile', 'birthdays', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['profile', 'birthdays', 'notify', 'updatedAt'])
+        && (!('notify' in request.resource.data) || request.resource.data.notify is map)
         && (request.resource.data.profile == null || request.resource.data.profile is map)
         && request.resource.data.birthdays is list
         && request.resource.data.birthdays.size() <= 500

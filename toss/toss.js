@@ -1,5 +1,5 @@
 // 토스 앱 기능 연결 (window.TOSS). 토스 밖에서는 inToss=false
-import { TossAuth, appLogin, Share, getTossShareLink, share, getOperationalEnvironment } from "@apps-in-toss/web-framework";
+import { TossAuth, appLogin, Share, getTossShareLink, share, getOperationalEnvironment, Notification, requestNotificationAgreement } from "@apps-in-toss/web-framework";
 
 const inToss = (() => { try { return !!getOperationalEnvironment(); } catch (e) { return false; } })();
 
@@ -12,6 +12,16 @@ window.TOSS = {
   async link(go) {
     const p = "intoss://modu-birthday" + (go ? "?go=" + encodeURIComponent(go) : "");
     try { return await Share.createLink({ path: p }); } catch (e) { return await getTossShareLink(p); }
+  },
+  /** 알림 동의 화면. 결과: "newAgreement" | "alreadyAgreed" | "agreementRejected" */
+  agree(templateCode) {
+    return new Promise((ok, fail) => {
+      const req = (Notification && Notification.requestAgreement) || requestNotificationAgreement;
+      let off = () => {};
+      try {
+        off = req({ options: { templateCode }, onEvent: (r) => { try { off(); } catch (e) {} ok(r && r.type); }, onError: (e) => { try { off(); } catch (x) {} fail(e); } });
+      } catch (e) { fail(e); }
+    });
   },
   async send(message) {
     try { return await Share.sendMessage({ message }); } catch (e) { return await share({ message }); }

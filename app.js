@@ -6,6 +6,7 @@ import { dailyFortune } from './lib/fortune.js';
 import { BRANCHES, BRANCHES_HANJA, branchElement, elementCounts, sajuPillars, STEMS, STEMS_HANJA, stemElement } from './lib/saju.js';
 import * as store from './lib/store.js';
 import { roughly, sameBirthdateEstimate } from './lib/births.js';
+import * as notify from './lib/notify.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
 import { mountBoard, unmountBoard } from './lib/board.js';
 import { api as accountApi, login as accountLogin, loginCard, takeSocialReturn } from './lib/account.js';
@@ -436,7 +437,7 @@ function listScreen(params) {
           .map((k) => `<a class="chip${filter === k ? ' on' : ''}" href="#/list?k=${k}">${KINDS[k].emoji} ${KINDS[k].short}</a>`)
           .join('')}</div>`
       : '';
-  return screen({ eyebrow: `등록한 날짜 ${all.length}개`, title: '생일·기념일 모음', right: addBtn, body: tabs + body + (all.length ? quickAdd() : '') });
+  return screen({ eyebrow: `등록한 날짜 ${all.length}개`, title: '생일·기념일 모음', right: addBtn, body: notifyLink() + tabs + body + (all.length ? quickAdd() : '') });
 }
 
 function loungeScreen() {
@@ -650,8 +651,9 @@ function editScreen(params) {
                 <input name="time" type="time" value="${e.time ?? ''}"></label>`
             : ''
         }
-        <p class="muted small" id="kindNote">${kind === 'memorial' ? '제사를 기일 전날 밤에 지내는 집도 있어요. 알림은 나중에 날짜별로 고를 수 있게 할게요.' : ''}</p>
+        <p class="muted small" id="kindNote">${kind === 'memorial' ? '제사를 기일 전날 밤에 지내는 집도 있어요. 알림은 아래 「알림」 칸에서 며칠 전에 받을지 고를 수 있어요.' : ''}</p>
       </div>
+      ${!isMe && window.TOSS_BUILD ? remindCard(e.remind) : ''}
       <div class="card group">
         <label class="field"><span class="label">메모 <small>선택</small></span>
           <textarea name="memo" rows="3" placeholder="${kind === 'birthday' ? '좋아하는 것, 선물 아이디어 등' : '준비할 것, 기억하고 싶은 것 등'}" maxlength="300">${esc(e.memo)}</textarea></label>
@@ -720,7 +722,7 @@ function bindEdit(params) {
       document.getElementById('yearLabel').innerHTML = `${k.yearLabel} <small>선택 · ${k.yearHint}</small>`;
       fields.year.placeholder = `예: ${kind === 'birthday' ? 1985 : 2015}`;
       fields.memo.placeholder = kind === 'birthday' ? '좋아하는 것, 선물 아이디어 등' : '준비할 것, 기억하고 싶은 것 등';
-      document.getElementById('kindNote').textContent = kind === 'memorial' ? '제사를 기일 전날 밤에 지내는 집도 있어요. 알림은 나중에 날짜별로 고를 수 있게 할게요.' : '';
+      document.getElementById('kindNote').textContent = kind === 'memorial' ? '제사를 기일 전날 밤에 지내는 집도 있어요. 알림은 아래 「알림」 칸에서 며칠 전에 받을지 고를 수 있어요.' : '';
       // 기일·제사는 음력이 많아 처음엔 음력으로 맞춰 둔다 (직접 고르면 그대로)
       if (!calTouched) setCal(k.calm ? 'lunar' : 'solar');
       updateHint();
@@ -759,6 +761,7 @@ function bindEdit(params) {
       year: y,
       memo: fields.memo.value.trim() || undefined,
     };
+    if (!isMe && form.querySelector('.remind-card')) input.remind = readRemind(form);
     if (isMe && fields.time?.value) input.time = fields.time.value;
     if (isMe) store.saveProfile(input);
     else if (id && existing) store.updateBirthday(id, input);
@@ -768,10 +771,132 @@ function bindEdit(params) {
     else goBack();
   });
 
+  bindRemind(form);
   form.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
     if (confirm(`'${existing.name}' ${KINDS[kindOf(existing)].short}을(를) 삭제할까요?`)) {
       store.removeBirthday(id);
       goBack();
+    }
+  });
+}
+
+// ---------- 알림 (토스 미니앱) ----------
+
+const stepChips = (on, attr = 'data-step') =>
+  notify.STEPS.map(([n, t]) => `<button type="button" class="chip${on.includes(n) ? ' on' : ''}" ${attr}="${n}">${t}</button>`).join('');
+const customOf = (steps) => steps.find((n) => !notify.STEPS.some(([d]) => d === n));
+
+function notifyLink() {
+  if (!window.TOSS_BUILD) return '';
+  const s = notify.get();
+  const text = s.on && notify.available() ? notify.summary(notify.stepsFor(null, s)) : '꺼져 있어요';
+  return `<a class="card notify-link" href="#/notify"><span>🔔 알림</span><b>${esc(text)}</b><span class="chev">›</span></a>`;
+}
+
+function remindCard(remind) {
+  const mode = Array.isArray(remind) ? (remind.length ? 'custom' : 'off') : 'default';
+  const steps = Array.isArray(remind) ? remind : notify.stepsFor(null);
+  const c = customOf(steps);
+  return `<div class="card group remind-card" data-mode="${mode}">
+    <div class="field"><span class="label">알림 <small>며칠 전에 받을까요?</small></span>
+      <div class="segment three">
+        <button type="button" data-rmode="default" class="${mode === 'default' ? 'on' : ''}">기본 설정대로</button>
+        <button type="button" data-rmode="custom" class="${mode === 'custom' ? 'on' : ''}">직접 고르기</button>
+        <button type="button" data-rmode="off" class="${mode === 'off' ? 'on' : ''}">받지 않기</button>
+      </div>
+      <p class="muted small remind-default">기본: ${esc(notify.summary(notify.stepsFor(null)))} · <a href="#/notify">바꾸기</a></p>
+      <div class="remind-custom">
+        <div class="chips">${stepChips(steps, 'data-rstep')}</div>
+        <div class="date-row custom-days"><span>직접</span><input name="rcustom" inputmode="numeric" maxlength="3" placeholder="예: 14" value="${c ?? ''}"><span>일 전</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindRemind(form) {
+  const card = form.querySelector('.remind-card');
+  if (!card) return;
+  card.querySelectorAll('[data-rmode]').forEach((b) => b.addEventListener('click', () => {
+    card.dataset.mode = b.dataset.rmode;
+    card.querySelectorAll('[data-rmode]').forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  card.querySelectorAll('[data-rstep]').forEach((b) => b.addEventListener('click', () => b.classList.toggle('on')));
+}
+
+function readRemind(form) {
+  const card = form.querySelector('.remind-card');
+  const mode = card.dataset.mode;
+  if (mode === 'default') return undefined;
+  if (mode === 'off') return [];
+  const picked = [...card.querySelectorAll('[data-rstep].on')].map((b) => Number(b.dataset.rstep));
+  const c = Number(form.elements.rcustom.value);
+  if (Number.isInteger(c) && c > 0 && c <= 365) picked.push(c);
+  return notify.stepsFor({ remind: picked });
+}
+
+function notifyScreen() {
+  const s = notify.get();
+  const ready = notify.available();
+  const steps = notify.stepsFor(null, s);
+  const c = customOf(steps);
+  const head = `<header class="head sub"><button class="back" data-action="back" aria-label="뒤로">‹</button><h1>알림 설정</h1><span></span></header>`;
+  const status = !window.TOSS?.inToss
+    ? '<p class="muted small">알림은 토스 앱 안에서만 켤 수 있어요.</p>'
+    : !notify.templateCode()
+      ? '<p class="muted small">알림 기능은 토스 검토가 끝나면 켤 수 있어요. 지금 골라 둔 단계는 그대로 저장돼요.</p>'
+      : '';
+  return `${head}
+    <div class="stack" id="notifyForm">
+      <section class="card group">
+        <div class="notify-top">
+          <div><p class="empty-title">${s.on && ready ? '알림이 켜져 있어요' : '알림이 꺼져 있어요'}</p>
+          <p class="muted small">다가오는 생일·기념일·기일을 토스 알림으로 알려 드려요. 하루 한 번, 오전에 보내요.</p></div>
+          <button type="button" class="btn small${s.on && ready ? ' ghost' : ''}" data-n="toggle" ${ready ? '' : 'disabled'}>${s.on && ready ? '끄기' : '켜기'}</button>
+        </div>
+        ${status}
+      </section>
+      <section class="card group">
+        <div class="field"><span class="label">며칠 전에 알려 드릴까요? <small>여러 개 고를 수 있어요</small></span>
+          <div class="chips">${stepChips(steps)}</div>
+          <div class="date-row custom-days"><span>직접</span><input id="nCustom" inputmode="numeric" maxlength="3" placeholder="예: 14" value="${c ?? ''}"><span>일 전</span></div>
+        </div>
+        <p class="muted small">날짜마다 따로 정하고 싶으면 그 날짜의 수정 화면에서 '알림'을 바꿔 주세요. 기일·제사는 전날 밤에 지내는 집이 많아 '하루 전'을 꼭 켜 두는 걸 추천해요.</p>
+      </section>
+      <p class="muted small center">알림을 받으려면 토스 로그인이 필요해요. 로그인 정보는 알림을 보내는 데만 써요.</p>
+    </div>`;
+}
+
+function bindNotify() {
+  const root = document.getElementById('notifyForm');
+  const saveSteps = () => {
+    const picked = [...root.querySelectorAll('[data-step].on')].map((b) => Number(b.dataset.step));
+    const c = Number(document.getElementById('nCustom').value);
+    notify.set({ steps: picked, custom: Number.isInteger(c) && c > 0 && c <= 365 ? c : null });
+  };
+  root.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => { b.classList.toggle('on'); saveSteps(); }));
+  document.getElementById('nCustom').addEventListener('change', saveSteps);
+  root.querySelector('[data-n="toggle"]')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    if (notify.get().on) { notify.set({ on: false }); toast('알림을 껐어요'); return render(); }
+    btn.disabled = true;
+    try {
+      const a = await accountApi(toast);
+      if (!a.uid()) {
+        await accountLogin(a, 'toss', toast);
+        await new Promise((ok) => { const off = a.onAuth((u) => { if (u) { off?.(); ok(); } }); setTimeout(ok, 6000); });
+        if (!a.uid()) { btn.disabled = false; return; }
+      }
+      startSync();
+      const r = await window.TOSS.agree(notify.templateCode());
+      if (r === 'agreementRejected') { toast('토스 알림 동의가 필요해요'); btn.disabled = false; return; }
+      saveSteps();
+      notify.set({ on: true });
+      toast('알림을 켰어요');
+      render();
+    } catch (e) {
+      console.error(e);
+      toast('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요');
+      btn.disabled = false;
     }
   });
 }
@@ -1005,7 +1130,7 @@ function bindFun() {
 
 // ---------- 이동 ----------
 
-const ROUTES = { '': homeScreen, list: listScreen, fun: funScreen, lounge: loungeScreen, me: meScreen, edit: editScreen, home: friendHomeScreen, restore: restoreScreen };
+const ROUTES = { notify: notifyScreen, '': homeScreen, list: listScreen, fun: funScreen, lounge: loungeScreen, me: meScreen, edit: editScreen, home: friendHomeScreen, restore: restoreScreen };
 let depth = 0; // 앱 안에서 이동한 횟수. 0이면 뒤로 갈 곳이 없어 홈으로 간다.
 
 function goBack() {
@@ -1030,6 +1155,7 @@ function render() {
   if (key === 'edit') bindEdit(params);
   if (key === 'fun') bindFun();
   if (key === 'restore') bindRestore();
+  if (key === 'notify') bindNotify();
   const board = document.getElementById('board');
   if (board) { startSync(); mountBoard(board, { appProfile: store.getProfile(), toast }); }
   const mine = document.getElementById('minihome');

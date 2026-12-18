@@ -486,3 +486,19 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
   .hero.calm .hero-label, .hero.calm .hero-sub { color: #C7CCD4; }
   .row.calm .avatar.kind, .row.calm .dday.soon, .row.calm .dday.today { background: #333A44; color: #D1D5DB; }
 }
+
+/* 알림 설정 */
+.notify-link { display: flex; align-items: center; gap: 10px; padding: 14px 16px; margin-bottom: 12px; text-decoration: none; color: var(--text); }
+.notify-link b { flex: 1; text-align: right; font-weight: 600; color: var(--accent); font-size: 14px; }
+.notify-link .chev { color: var(--muted); }
+.notify-top { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.btn.small { width: auto; padding: 10px 18px; flex-shrink: 0; }
+.btn.ghost { background: var(--selected); }
+.btn[disabled] { opacity: .45; }
+.segment.three button { font-size: 13px; }
+.remind-card .remind-custom, .remind-card .remind-default { display: none; }
+.remind-card[data-mode="custom"] .remind-custom { display: block; }
+.remind-card[data-mode="default"] .remind-default { display: block; }
+.custom-days { margin-top: 10px; }
+.custom-days input { width: 70px; }
+.center { text-align: center; }
