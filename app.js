@@ -5,6 +5,7 @@ import { ANIMAL_INFO, animalCompat, BIRTH_FLOWERS, BIRTHSTONES, ELEMENT_INFO, IL
 import { dailyFortune } from './lib/fortune.js';
 import { BRANCHES, BRANCHES_HANJA, branchElement, elementCounts, sajuPillars, STEMS, STEMS_HANJA, stemElement } from './lib/saju.js';
 import * as store from './lib/store.js';
+import { roughly, sameBirthdateEstimate } from './lib/births.js';
 import { shareApp, shareMyBirthday } from './lib/share.js';
 import { mountBoard, unmountBoard } from './lib/board.js';
 import { api as accountApi, login as accountLogin, loginCard, takeSocialReturn } from './lib/account.js';
@@ -252,6 +253,22 @@ function todayHeader(now) {
     </header>`;
 }
 
+/** 같은 생일·같은 생년월일 어림값 (출생 연도가 있으면 그해 출생아 수로 더 좁혀서) */
+function sameTitle(p) {
+  const e = sameBirthdateEstimate(p);
+  return e ? `${e.year}년 같은 날 약 ${roughly(e.count)}명` : `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}`;
+}
+function sameNote(p) {
+  const e = sameBirthdateEstimate(p);
+  return e
+    ? `그해 출생아 ÷ 날 수 추정${p.calendar === 'lunar' ? ' (음력은 양력으로 바꿔 셈)' : ''} · 생일만 같은 사람은 ${SAME_BIRTHDAY_ESTIMATE}`
+    : '인구 ÷ 365 추정 · 출생 연도를 넣으면 생년월일까지 같은 사람도 알려 드려요';
+}
+function sameLine(p) {
+  const e = sameBirthdateEstimate(p);
+  return e ? `<br>그중 ${e.year}년 같은 날 태어난 사람은 약 ${roughly(e.count)}명이에요` : '';
+}
+
 function homeScreen() {
   const birthdays = store.getBirthdays();
   const profile = store.getProfile();
@@ -355,8 +372,8 @@ function homeScreen() {
       ${linkCard({
         emoji: stk('friends'),
         label: profile ? `${myLabel(profile)}에 태어난 사람` : '궁금하지 않으세요?',
-        title: profile ? `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}` : '나와 생일이 같은 사람은 몇 명?',
-        note: profile ? '인구 ÷ 365 추정 · 생일 라운지에서 만나요' : '내 생일 등록하고 확인하기',
+        title: profile ? sameTitle(profile) : '나와 생일이 같은 사람은 몇 명?',
+        note: profile ? sameNote(profile) : '내 생일 등록하고 확인하기',
         href: profile ? '#/lounge' : '#/edit?me=1',
       })}
       ${
@@ -452,7 +469,7 @@ function loungeScreen() {
     eyebrow: '나와 생일이 같은 사람들',
     title: '생일 라운지',
     body: `
-      ${hero({ deco: stk('friends'), label: '내 라운지', title: `${label}생 모임`, sub: `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}이 같은 날 태어났어요 (추정)` })}
+      ${hero({ deco: stk('friends'), label: '내 라운지', title: `${label}생 모임`, sub: `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}이 같은 날 태어났어요 (추정)${sameLine(profile)}` })}
       <div class="board" id="board"></div>
       ${
         sameDay.length
