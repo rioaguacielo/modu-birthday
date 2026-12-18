@@ -502,3 +502,9 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .custom-days { margin-top: 10px; }
 .custom-days input { width: 70px; }
 .center { text-align: center; }
+.fortune-parts { grid-template-columns: 1fr; gap: 8px; }
+.fortune-parts span { flex-wrap: wrap; align-items: baseline; }
+.fortune-parts em { flex-basis: 100%; font-style: normal; font-size: 13px; color: var(--muted); margin-top: 1px; }
+.fortune-why { margin-top: 10px; }
+.link-card .flex { min-width: 0; }
+.link-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

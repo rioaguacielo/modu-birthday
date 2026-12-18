@@ -255,14 +255,18 @@ function todayHeader(now) {
 }
 
 /** 같은 생일·같은 생년월일 어림값 (출생 연도가 있으면 그해 출생아 수로 더 좁혀서) */
+function sameLabel(p) {
+  const e = sameBirthdateEstimate(p);
+  return e ? '나와 생년월일이 같은 사람' : `${myLabel(p)}에 태어난 사람`;
+}
 function sameTitle(p) {
   const e = sameBirthdateEstimate(p);
-  return e ? `${e.year}년 같은 날 약 ${roughly(e.count)}명` : `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}`;
+  return e ? `약 ${roughly(e.count)}명` : `우리나라에 ${SAME_BIRTHDAY_ESTIMATE}`;
 }
 function sameNote(p) {
   const e = sameBirthdateEstimate(p);
   return e
-    ? `그해 출생아 ÷ 날 수 추정${p.calendar === 'lunar' ? ' (음력은 양력으로 바꿔 셈)' : ''} · 생일만 같은 사람은 ${SAME_BIRTHDAY_ESTIMATE}`
+    ? `${e.year}년 출생아 수로 추정 · 생일만 같으면 ${SAME_BIRTHDAY_ESTIMATE}`
     : '인구 ÷ 365 추정 · 출생 연도를 넣으면 생년월일까지 같은 사람도 알려 드려요';
 }
 function sameLine(p) {
@@ -372,8 +376,8 @@ function homeScreen() {
       ${stats}
       ${linkCard({
         emoji: stk('friends'),
-        label: profile ? `${myLabel(profile)}에 태어난 사람` : '궁금하지 않으세요?',
-        title: profile ? sameTitle(profile) : '나와 생일이 같은 사람은 몇 명?',
+        label: profile ? sameLabel(profile) : '나와 생일이 같은 사람은?',
+        title: profile ? sameTitle(profile) : '몇 명인지 알아보기',
         note: profile ? sameNote(profile) : '내 생일 등록하고 확인하기',
         href: profile ? '#/lounge' : '#/edit?me=1',
       })}
@@ -928,8 +932,9 @@ function fortuneCard(p) {
       </div>
       <p class="fortune-line">“${f.line}”</p>
       <div class="fortune-parts">
-        ${f.parts.map((x) => `<span><b>${x.label}</b><i>${starsText(x.stars)}</i></span>`).join('')}
+        ${f.parts.map((x) => `<span><b>${x.label}</b><i>${starsText(x.stars)}</i><em>${x.note}</em></span>`).join('')}
       </div>
+      <p class="muted small fortune-why">점수는 네 가지 별점을 바탕으로 매겨요. 생일과 오늘 날짜로 정해지는 재미용 운세예요.</p>
       <div class="lucky">
         <span>🎨 행운의 색 <b>${f.color}</b></span>
         <span>🔢 행운의 숫자 <b>${f.number}</b></span>
