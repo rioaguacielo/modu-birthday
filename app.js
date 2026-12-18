@@ -886,24 +886,32 @@ function bindNotify() {
     const btn = ev.currentTarget;
     if (notify.get().on) { notify.set({ on: false }); toast('알림을 껐어요'); return render(); }
     btn.disabled = true;
+    const step = (t) => { btn.textContent = t; };
+    const until = (p, ms, name) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(name + '_timeout')), ms))]);
     try {
-      const a = await accountApi(toast);
-      if (!a.uid()) {
+      step('확인 중…');
+      const a = await until(accountApi(toast), 15000, 'api');
+      // 저장된 로그인이 되살아날 때까지 잠깐 기다린다(바로 uid를 보면 아직 비어 있을 수 있음)
+      let user = await new Promise((ok) => { let off = null; off = a.onAuth((u) => { ok(u); try { off?.(); } catch {} }); setTimeout(() => ok(null), 4000); });
+      if (!user) {
+        step('로그인 중…');
         await accountLogin(a, 'toss', toast);
-        await new Promise((ok) => { const off = a.onAuth((u) => { if (u) { off?.(); ok(); } }); setTimeout(ok, 6000); });
-        if (!a.uid()) { btn.disabled = false; return; }
+        user = await new Promise((ok) => { a.onAuth((u) => { if (u) ok(u); }); setTimeout(() => ok(null), 8000); });
+        if (!user) { toast('토스 로그인이 필요해요'); btn.disabled = false; step('켜기'); return; }
       }
       startSync();
-      const r = await window.TOSS.agree(notify.templateCode());
-      if (r === 'agreementRejected') { toast('토스 알림 동의가 필요해요'); btn.disabled = false; return; }
+      step('동의 받는 중…');
+      const r = await until(window.TOSS.agree(notify.templateCode()), 60000, 'agree');
+      if (r === 'agreementRejected') { toast('토스 알림 동의가 필요해요'); btn.disabled = false; step('켜기'); return; }
       saveSteps();
       notify.set({ on: true });
       toast('알림을 켰어요');
       render();
     } catch (e) {
       console.error(e);
-      toast('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요');
+      toast(`알림을 켜지 못했어요 (${String(e?.message || e).slice(0, 60)})`);
       btn.disabled = false;
+      step('켜기');
     }
   });
 }
