@@ -466,3 +466,22 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .notice-card { background: #FFF7D6; border: 2px dashed #E9C46A; }
 @media (prefers-color-scheme: dark) { .notice-card { background: var(--card); } }
 .hm-hero .btn.light { margin-top: 12px; }
+
+/* ---------- 날짜 종류 (생일·기념일·만난 날·기일) ---------- */
+.avatar.kind { width: 44px; height: 44px; font-size: 21px; background: var(--selected); }
+.row.calm .avatar.kind { background: #E6E9EE; }
+.row.calm .dday.soon, .row.calm .dday.today { background: #E6E9EE; color: #4B5563; }
+.hero.calm { background: linear-gradient(160deg, #EEF0F3, #E3E7EC); color: #374151; }
+.hero.calm .hero-label, .hero.calm .hero-sub { color: #4B5563; }
+.hero-title small { font-size: .6em; font-weight: 700; opacity: .75; }
+.quick-add { display: grid; gap: 8px; margin-top: 4px; }
+.quick-add .chips, .kind-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick-add .chip, .kind-filter .chip { text-decoration: none; color: var(--text); }
+.quick-add .chip { background: var(--card); border: 1.5px dashed var(--border); }
+.kind-filter { margin-bottom: 4px; }
+.chips.kinds .chip { font-size: 14px; }
+@media (prefers-color-scheme: dark) {
+  .hero.calm { background: linear-gradient(160deg, #2B2F36, #252A31); color: #E5E7EB; }
+  .hero.calm .hero-label, .hero.calm .hero-sub { color: #C7CCD4; }
+  .row.calm .avatar.kind, .row.calm .dday.soon, .row.calm .dday.today { background: #333A44; color: #D1D5DB; }
+}

@@ -1,5 +1,5 @@
 // 모두의 생일: 화면 그리기와 이동 (#/ 주소로 화면을 바꾼다)
-import { dDayLabel, formatBirthday, formatSolarDate, nextOccurrence, solarToLunar, sortByUpcoming, validateDate } from './lib/birthday.js';
+import { daysTogether, dDayLabel, formatBirthday, formatSolarDate, KIND_KEYS, KINDS, kindInfo, kindOf, nextOccurrence, solarToLunar, sortByUpcoming, validateDate } from './lib/birthday.js';
 import { animalOf, birthSolarDate, daysAlive, SAME_BIRTHDAY_ESTIMATE, zodiacOf, zodiacOfBirthday } from './lib/fun.js';
 import { ANIMAL_INFO, animalCompat, BIRTH_FLOWERS, BIRTHSTONES, ELEMENT_INFO, ILGAN, ZODIAC_INFO, zodiacCompat } from './lib/fun-data.js';
 import { dailyFortune } from './lib/fortune.js';
@@ -118,11 +118,11 @@ function screen({ eyebrow, title, right = '', body, header = '' }) {
     <div class="stack">${body}</div>`;
 }
 
-const addBtn = `<a class="icon-btn" href="#/edit" aria-label="생일 추가">＋</a>`;
+const addBtn = `<a class="icon-btn" href="#/edit" aria-label="날짜 추가">＋</a>`;
 
-function hero({ deco, label = '', big = '', title = '', sub = '', extra = '' }) {
+function hero({ deco, label = '', big = '', title = '', sub = '', extra = '', calm = false }) {
   return `
-    <section class="hero">
+    <section class="hero${calm ? ' calm' : ''}">
       <span class="hero-deco" aria-hidden="true">${deco}</span>
       ${label ? `<p class="hero-label">${label}</p>` : ''}
       ${big ? `<p class="hero-big">${big}</p>` : ''}
@@ -157,15 +157,23 @@ function avatar(name, size = 44) {
 function birthdayList(items) {
   return `<div class="card list">${items
     .map(({ birthday: b, occurrence: o }) => {
-      const meta = [b.relation, formatSolarDate(o.date), b.calendar === 'lunar' ? formatBirthday(b).replace(/ \d+년/, '') : '']
+      const k = kindOf(b);
+      const together = k === 'couple' ? daysTogether(b) : null;
+      const meta = [
+        k !== 'birthday' ? KINDS[k].short : '',
+        b.relation,
+        formatSolarDate(o.date),
+        b.calendar === 'lunar' ? formatBirthday(b).replace(/ \d+년/, '') : '',
+        together ? `함께한 지 ${together.toLocaleString('ko-KR')}일` : '',
+      ]
         .filter(Boolean)
         .map(esc)
         .join(' · ');
       return `
-        <a class="row" href="#/edit?id=${encodeURIComponent(b.id)}">
-          ${avatar(b.name)}
+        <a class="row${KINDS[k].calm ? ' calm' : ''}" href="#/edit?id=${encodeURIComponent(b.id)}">
+          ${k === 'birthday' ? avatar(b.name) : `<span class="avatar kind">${KINDS[k].emoji}</span>`}
           <span class="row-main">
-            <span class="row-name">${esc(b.name)}${o.age !== undefined ? ` <small>${o.age}번째</small>` : ''}</span>
+            <span class="row-name">${esc(b.name)}${o.small ? ` <small>${esc(o.small)}</small>` : ''}</span>
             <span class="row-meta">${meta}</span>
           </span>
           <span class="dday ${o.daysLeft === 0 ? 'today' : o.daysLeft <= 7 ? 'soon' : ''}">${dDayLabel(o.daysLeft)}</span>
@@ -257,25 +265,30 @@ function homeScreen() {
 
   let top;
   if (todays.length > 0) {
+    const calm = todays.every((x) => kindInfo(x.birthday).calm);
+    const kinds = [...new Set(todays.map((x) => kindInfo(x.birthday).short))];
     top = hero({
-      deco: stk('cake'),
-      label: '오늘 생일이에요',
+      deco: calm ? stk('calendar') : stk('cake'),
+      label: `오늘은 ${kinds.join('·')}이에요`,
       big: 'D-DAY',
-      title: `${todays.map((x) => esc(x.birthday.name)).join(', ')} 🎉`,
-      sub: '따뜻한 축하 한마디를 전해 보세요',
+      title: `${todays.map((x) => esc(x.birthday.name) + (x.occurrence.n ? ` <small>${esc(x.occurrence.label)}</small>` : '')).join(', ')}${calm ? '' : ' 🎉'}`,
+      sub: calm ? '조용히 마음을 모아 기억하는 날이에요' : '따뜻한 축하 한마디를 전해 보세요',
+      calm,
     });
   } else if (next) {
     const b = next.birthday;
     const o = next.occurrence;
+    const k = kindInfo(b);
     top = hero({
-      deco: stk('gift'),
-      label: '다음 생일',
+      deco: k.calm ? stk('calendar') : stk('gift'),
+      label: `다가오는 ${k.short}`,
       big: dDayLabel(o.daysLeft),
       title: esc(b.name),
       sub:
         formatSolarDate(o.date) +
         (b.calendar === 'lunar' ? ` · ${formatBirthday(b).replace(/ \d+년/, '')}` : '') +
-        (o.age !== undefined ? ` · ${o.age}번째 생일` : ''),
+        (o.n ? ` · ${esc(o.label)}` : ''),
+      calm: k.calm,
     });
   } else if (profile) {
     // 내 생일은 저장돼 있고 아직 친구 생일이 없을 때: 다시 등록하라고 하지 않고 내 생일을 보여 준다
@@ -286,7 +299,7 @@ function homeScreen() {
       title: `${esc(profile.name || '나')}님, 반가워요`,
       sub: formatSolarDate(mine.date) + (profile.calendar === 'lunar' ? ` · ${formatBirthday(profile).replace(/ \d+년/, '')}` : ''),
       extra: `
-        <a class="btn light" href="#/edit">친구 생일 추가하기</a>
+        <a class="btn light" href="#/edit">생일·기념일 추가하기</a>
         <a class="restore-link" href="#/edit?me=1">내 생일 수정</a>`,
     });
   } else if (syncLoading()) {
@@ -319,15 +332,16 @@ function homeScreen() {
             ['📅', '이번 달', thisMonth],
             ['🌙', '음력', lunarCount],
           ]
-            .map(([e, l, v]) => `<div class="card stat"><span class="muted small">${e} ${l}</span><b>${v}<small> 명</small></b></div>`)
+            .map(([e, l, v]) => `<div class="card stat"><span class="muted small">${e} ${l}</span><b>${v}<small> 개</small></b></div>`)
             .join('')}
         </div>`
       : '';
 
   const upcomingSection =
     birthdays.length > 0
-      ? sectionHead('다가오는 생일', '전체 보기', '#/list') +
-        (soon.length > 0 ? birthdayList(soon) : empty({ emoji: stk('calendar'), title: '30일 안에 생일이 없어요' }))
+      ? sectionHead('다가오는 날', '전체 보기', '#/list') +
+        (soon.length > 0 ? birthdayList(soon) : empty({ emoji: stk('calendar'), title: '30일 안에 다가오는 날이 없어요' })) +
+        quickAdd()
       : '';
 
   return screen({
@@ -368,8 +382,18 @@ function homeScreen() {
   });
 }
 
-function listScreen() {
-  const birthdays = store.getBirthdays();
+/** 종류를 골라 바로 추가하는 단추 줄 */
+function quickAdd() {
+  return `<div class="quick-add"><span class="muted small">생일 말고도 챙겨요</span><div class="chips">${KIND_KEYS.map(
+    (k) => `<a class="chip" href="#/edit?kind=${k}">＋ ${KINDS[k].short}</a>`,
+  ).join('')}</div></div>`;
+}
+
+function listScreen(params) {
+  const all = store.getBirthdays();
+  const used = KIND_KEYS.filter((k) => all.some((b) => kindOf(b) === k));
+  const filter = KINDS[params.get('k')] ? params.get('k') : '';
+  const birthdays = filter ? all.filter((b) => kindOf(b) === filter) : all;
   const groups = new Map();
   for (const item of sortByUpcoming(birthdays)) {
     const d = item.occurrence.date;
@@ -380,13 +404,19 @@ function listScreen() {
     groups.size === 0
       ? empty({
           emoji: stk('calendar'),
-          title: '등록한 생일이 없어요',
-          desc: '가족, 친구의 생일을 등록하면 달별로 모아 보여 드려요.',
-          action: '생일 추가',
-          href: '#/edit',
+          title: filter ? `등록한 ${KINDS[filter].short}이 없어요` : '등록한 날짜가 없어요',
+          desc: '생일, 결혼기념일, 만난 날, 기일을 등록하면 달별로 모아 보여 드려요.',
+          action: '추가하기',
+          href: filter ? `#/edit?kind=${filter}` : '#/edit',
         })
-      : [...groups.entries()].map(([month, items]) => sectionHead(month, `${items.length}명`) + birthdayList(items)).join('');
-  return screen({ eyebrow: `등록한 생일 ${birthdays.length}명`, title: '생일 모음', right: addBtn, body });
+      : [...groups.entries()].map(([month, items]) => sectionHead(month, `${items.length}개`) + birthdayList(items)).join('');
+  const tabs =
+    used.length > 1
+      ? `<div class="chips kind-filter"><a class="chip${filter ? '' : ' on'}" href="#/list">전체</a>${used
+          .map((k) => `<a class="chip${filter === k ? ' on' : ''}" href="#/list?k=${k}">${KINDS[k].emoji} ${KINDS[k].short}</a>`)
+          .join('')}</div>`
+      : '';
+  return screen({ eyebrow: `등록한 날짜 ${all.length}개`, title: '생일·기념일 모음', right: addBtn, body: tabs + body + (all.length ? quickAdd() : '') });
 }
 
 function loungeScreen() {
@@ -414,7 +444,7 @@ function loungeScreen() {
   const label = myLabel(profile);
   const sameDay = store
     .getBirthdays()
-    .filter((b) => b.calendar === profile.calendar && b.month === profile.month && b.day === profile.day);
+    .filter((b) => kindOf(b) === 'birthday' && b.calendar === profile.calendar && b.month === profile.month && b.day === profile.day);
   return screen({
     eyebrow: '나와 생일이 같은 사람들',
     title: '생일 라운지',
@@ -543,8 +573,10 @@ function editScreen(params) {
   const existing = isMe ? store.getProfile() : id ? store.getBirthday(id) : null;
   const shared = existing ? null : sharedBirthday(params);
   const e = existing ?? shared ?? {};
-  const cal = e.calendar ?? 'solar';
-  const title = isMe ? '내 생일' : existing ? '생일 수정' : shared ? '친구 생일 저장' : '생일 추가';
+  const kind = isMe || shared ? 'birthday' : existing ? kindOf(existing) : KINDS[params.get('kind')] ? params.get('kind') : 'birthday';
+  const k = KINDS[kind];
+  const cal = e.calendar ?? (!existing && k.calm ? 'lunar' : 'solar');
+  const title = isMe ? '내 생일' : existing ? `${k.short} 수정` : shared ? '친구 생일 저장' : '날짜 추가';
 
   return `
     <header class="head sub">
@@ -560,9 +592,16 @@ function editScreen(params) {
             }</p></div>`
           : ''
       }
+      ${
+        isMe || shared
+          ? ''
+          : `<div class="card group"><div class="field"><span class="label">어떤 날인가요?</span><div class="chips kinds">${KIND_KEYS.map(
+              (x) => `<button type="button" class="chip${x === kind ? ' on' : ''}" data-kind="${x}">${KINDS[x].emoji} ${KINDS[x].label}</button>`,
+            ).join('')}</div></div></div>`
+      }
       <div class="card group">
-        <label class="field"><span class="label">이름</span>
-          <input name="name" value="${esc(e.name)}" placeholder="예: 엄마, 김민수" autocomplete="off" maxlength="30"></label>
+        <label class="field"><span class="label" id="nameLabel">${kind === 'birthday' || isMe ? '이름' : kind === 'memorial' ? '누구의 기일인가요' : '이름'}</span>
+          <input name="name" value="${esc(e.name)}" placeholder="${isMe ? '예: 김민수' : k.placeholder}" autocomplete="off" maxlength="30"></label>
         ${
           isMe
             ? ''
@@ -572,7 +611,7 @@ function editScreen(params) {
         }
       </div>
       <div class="card group">
-        <div class="field"><span class="label">생일</span>
+        <div class="field"><span class="label" id="dateLabel">${isMe ? '생일' : k.label === '생일' ? '생일' : '날짜'}</span>
           <div class="segment">
             <button type="button" data-cal="solar" class="${cal === 'solar' ? 'on' : ''}">양력</button>
             <button type="button" data-cal="lunar" class="${cal === 'lunar' ? 'on' : ''}">음력</button>
@@ -583,18 +622,19 @@ function editScreen(params) {
           </div>
           <p class="hint-line" id="dateHint"></p>
         </div>
-        <label class="field"><span class="label">출생 연도 <small>선택 · 나이 계산용</small></span>
-          <input name="year" inputmode="numeric" maxlength="4" placeholder="예: 1985" value="${e.year ?? ''}"></label>
+        <label class="field"><span class="label" id="yearLabel">${k.yearLabel} <small>선택 · ${k.yearHint}</small></span>
+          <input name="year" inputmode="numeric" maxlength="4" placeholder="예: ${kind === 'birthday' ? 1985 : 2015}" value="${e.year ?? ''}"></label>
         ${
           isMe
             ? `<label class="field"><span class="label">태어난 시간 <small>선택 · 사주 시주용</small></span>
                 <input name="time" type="time" value="${e.time ?? ''}"></label>`
             : ''
         }
+        <p class="muted small" id="kindNote">${kind === 'memorial' ? '제사를 기일 전날 밤에 지내는 집도 있어요. 알림은 나중에 날짜별로 고를 수 있게 할게요.' : ''}</p>
       </div>
       <div class="card group">
         <label class="field"><span class="label">메모 <small>선택</small></span>
-          <textarea name="memo" rows="3" placeholder="좋아하는 것, 선물 아이디어 등" maxlength="300">${esc(e.memo)}</textarea></label>
+          <textarea name="memo" rows="3" placeholder="${kind === 'birthday' ? '좋아하는 것, 선물 아이디어 등' : '준비할 것, 기억하고 싶은 것 등'}" maxlength="300">${esc(e.memo)}</textarea></label>
       </div>
       <p class="error" id="formError"></p>
       <button class="btn" type="submit">저장</button>
@@ -609,10 +649,17 @@ function bindEdit(params) {
   const id = params.get('id');
   const existing = isMe ? store.getProfile() : id ? store.getBirthday(id) : null;
   const shared = existing ? null : sharedBirthday(params);
-  let calendar = existing?.calendar ?? shared?.calendar ?? 'solar';
+  let kind = isMe || shared ? 'birthday' : existing ? kindOf(existing) : KINDS[params.get('kind')] ? params.get('kind') : 'birthday';
+  let calendar = existing?.calendar ?? shared?.calendar ?? (KINDS[kind].calm ? 'lunar' : 'solar');
+  let calTouched = !!existing;
   let relation = existing?.relation ?? '';
   const hint = document.getElementById('dateHint');
   const errorEl = document.getElementById('formError');
+
+  const setCal = (c) => {
+    calendar = c;
+    form.querySelectorAll('[data-cal]').forEach((x) => x.classList.toggle('on', x.dataset.cal === c));
+  };
 
   const updateHint = () => {
     const m = Number(fields.month.value);
@@ -627,7 +674,7 @@ function bindEdit(params) {
     } else if (calendar === 'lunar') {
       const o = nextOccurrence({ calendar, month: m, day: d });
       if (o) {
-        hint.textContent = `다가오는 생일은 양력 ${o.date.getFullYear()}년 ${formatSolarDate(o.date)}이에요`;
+        hint.textContent = `다가오는 날은 양력 ${o.date.getFullYear()}년 ${formatSolarDate(o.date)}이에요`;
         hint.classList.add('notice');
       }
     }
@@ -637,8 +684,25 @@ function bindEdit(params) {
   form.addEventListener('input', updateHint);
   form.querySelectorAll('[data-cal]').forEach((b) =>
     b.addEventListener('click', () => {
-      calendar = b.dataset.cal;
-      form.querySelectorAll('[data-cal]').forEach((x) => x.classList.toggle('on', x === b));
+      calTouched = true;
+      setCal(b.dataset.cal);
+      updateHint();
+    }),
+  );
+  form.querySelectorAll('[data-kind]').forEach((b) =>
+    b.addEventListener('click', () => {
+      kind = b.dataset.kind;
+      const k = KINDS[kind];
+      form.querySelectorAll('[data-kind]').forEach((x) => x.classList.toggle('on', x === b));
+      document.getElementById('nameLabel').textContent = kind === 'memorial' ? '누구의 기일인가요' : '이름';
+      fields.name.placeholder = k.placeholder;
+      document.getElementById('dateLabel').textContent = kind === 'birthday' ? '생일' : '날짜';
+      document.getElementById('yearLabel').innerHTML = `${k.yearLabel} <small>선택 · ${k.yearHint}</small>`;
+      fields.year.placeholder = `예: ${kind === 'birthday' ? 1985 : 2015}`;
+      fields.memo.placeholder = kind === 'birthday' ? '좋아하는 것, 선물 아이디어 등' : '준비할 것, 기억하고 싶은 것 등';
+      document.getElementById('kindNote').textContent = kind === 'memorial' ? '제사를 기일 전날 밤에 지내는 집도 있어요. 알림은 나중에 날짜별로 고를 수 있게 할게요.' : '';
+      // 기일·제사는 음력이 많아 처음엔 음력으로 맞춰 둔다 (직접 고르면 그대로)
+      if (!calTouched) setCal(k.calm ? 'lunar' : 'solar');
       updateHint();
     }),
   );
@@ -657,16 +721,17 @@ function bindEdit(params) {
     const fail = (msg) => {
       errorEl.textContent = msg;
     };
-    if (!name) return fail('이름을 입력해 주세요.');
+    if (!name) return fail(kind === 'memorial' ? '누구의 기일인지 입력해 주세요.' : '이름을 입력해 주세요.');
     const err = validateDate(calendar, m, d);
     if (err) return fail(err);
     const y = fields.year.value ? Number(fields.year.value) : undefined;
     const thisYear = new Date().getFullYear();
     if (y !== undefined && (!Number.isInteger(y) || y < 1900 || y > thisYear)) {
-      return fail(`출생 연도는 1900~${thisYear} 사이로 입력해 주세요.`);
+      return fail(`${KINDS[kind].yearLabel}는 1900~${thisYear} 사이로 입력해 주세요.`);
     }
     const input = {
       name,
+      kind: isMe || kind === 'birthday' ? undefined : kind,
       relation: isMe ? undefined : relation || undefined,
       calendar,
       month: m,
@@ -684,7 +749,7 @@ function bindEdit(params) {
   });
 
   form.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
-    if (confirm(`${existing.name} 님의 생일을 삭제할까요?`)) {
+    if (confirm(`'${existing.name}' ${KINDS[kindOf(existing)].short}을(를) 삭제할까요?`)) {
       store.removeBirthday(id);
       goBack();
     }
@@ -819,7 +884,7 @@ function sajuCard(p, solar) {
 }
 
 function compatCard(p) {
-  const people = store.getBirthdays();
+  const people = store.getBirthdays().filter((b) => kindOf(b) === 'birthday');
   if (people.length === 0) {
     return `<section class="card"><p class="sec-title">${stk('friends')} 생일 궁합</p>
       <p class="muted">생일을 등록한 사람과 궁합을 볼 수 있어요.</p><a class="btn secondary" href="#/edit">생일 추가</a></section>`;

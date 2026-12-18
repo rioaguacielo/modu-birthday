@@ -47,3 +47,44 @@ test('날짜 검사', () => {
   assert.equal(validateDate('lunar', 2, 30), null);
   assert.notEqual(validateDate('solar', 13, 1), null);
 });
+
+// ---------- 날짜 종류 ----------
+import { daysTogether, kindOf, nextEvent } from '../lib/birthday.js';
+
+test('예전 항목은 kind가 없어도 생일로 본다', () => {
+  assert.equal(kindOf({ name: '엄마' }), 'birthday');
+  assert.equal(kindOf({ kind: 'memorial' }), 'memorial');
+  assert.equal(kindOf({ kind: '이상한값' }), 'birthday');
+});
+
+test('생일·결혼기념일·기일의 몇 번째 표시', () => {
+  const today = new Date(2026, 11, 18);
+  assert.equal(nextEvent({ kind: 'birthday', calendar: 'solar', year: 1996, month: 12, day: 24 }, today).label, '30번째 생일');
+  assert.equal(nextEvent({ kind: 'wedding', calendar: 'solar', year: 2016, month: 12, day: 25 }, today).label, '10주년');
+  assert.equal(nextEvent({ kind: 'memorial', calendar: 'solar', year: 2020, month: 12, day: 30 }, today).label, '6주기');
+  assert.equal(nextEvent({ kind: 'memorial', calendar: 'solar', month: 12, day: 30 }, today).label, '기일');
+});
+
+test('연애·만난 날은 100일 단위 날이 더 가까우면 그날을 알려 준다', () => {
+  const start = { kind: 'couple', calendar: 'solar', year: 2026, month: 10, day: 1 };
+  const today = new Date(2026, 11, 18); // 10월 1일이 1일째 → 12월 18일은 79일째
+  assert.equal(daysTogether(start, today), 79);
+  const ev = nextEvent(start, today);
+  assert.equal(ev.label, '100일');
+  assert.equal(ev.date.getMonth(), 0); // 2027년 1월 8일
+  assert.equal(ev.date.getDate(), 8);
+  assert.equal(ev.daysLeft, 21);
+});
+
+test('연애·만난 날: 1주년이 100일 단위보다 가까우면 주년을 고른다', () => {
+  const start = { kind: 'couple', calendar: 'solar', year: 2025, month: 12, day: 20 };
+  const ev = nextEvent(start, new Date(2026, 11, 18)); // 364일째, 1주년은 12월 20일(D-2), 400일은 더 뒤
+  assert.equal(ev.label, '1주년');
+  assert.equal(ev.daysLeft, 2);
+});
+
+test('음력 기일도 해마다 양력 날짜로 바뀐다', () => {
+  const ev = nextEvent({ kind: 'memorial', calendar: 'lunar', year: 2015, month: 11, day: 20 }, new Date(2026, 11, 18));
+  assert.ok(ev && ev.daysLeft >= 0 && ev.daysLeft < 400);
+  assert.match(ev.label, /주기$/);
+});
