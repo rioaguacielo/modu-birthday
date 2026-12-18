@@ -869,7 +869,7 @@ function notifyScreen() {
         <p class="muted small">날짜마다 따로 정하고 싶으면 그 날짜의 수정 화면에서 '알림'을 바꿔 주세요. 기일·제사는 전날 밤에 지내는 집이 많아 '하루 전'을 꼭 켜 두는 걸 추천해요.</p>
       </section>
       <p class="muted small center">켜기를 누르면 토스 로그인과 알림 동의를 이어서 받아요. 로그인 정보는 알림을 보내는 데만 써요.</p>
-      <p class="muted small center build-tag">${esc(window.BUILD_TAG || '')} · ${why}</p>
+
     </div>`;
 }
 
