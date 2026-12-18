@@ -844,11 +844,13 @@ function notifyScreen() {
   const steps = notify.stepsFor(null, s);
   const c = customOf(steps);
   const head = `<header class="head sub"><button class="back" data-action="back" aria-label="뒤로">‹</button><h1>알림 설정</h1><span></span></header>`;
-  const status = !window.TOSS?.inToss
-    ? '<p class="muted small">알림은 토스 앱 안에서만 켤 수 있어요.</p>'
-    : !notify.templateCode()
-      ? '<p class="muted small">알림 기능은 토스 검토가 끝나면 켤 수 있어요. 지금 골라 둔 단계는 그대로 저장돼요.</p>'
-      : '';
+  const why = !window.TOSS_BUILD ? 'web' : !window.TOSS?.inToss ? 'outside' : !notify.templateCode() ? 'notemplate' : 'ok';
+  const status = {
+    web: '<p class="muted small">알림은 토스 앱의 모두의 생일에서 켤 수 있어요.</p>',
+    outside: '<p class="muted small">알림은 토스 앱 안에서만 켤 수 있어요.</p>',
+    notemplate: '<p class="muted small">알림 기능을 준비하고 있어요. 지금 골라 둔 단계는 그대로 저장돼요.</p>',
+    ok: '',
+  }[why];
   return `${head}
     <div class="stack" id="notifyForm">
       <section class="card group">
@@ -866,7 +868,8 @@ function notifyScreen() {
         </div>
         <p class="muted small">날짜마다 따로 정하고 싶으면 그 날짜의 수정 화면에서 '알림'을 바꿔 주세요. 기일·제사는 전날 밤에 지내는 집이 많아 '하루 전'을 꼭 켜 두는 걸 추천해요.</p>
       </section>
-      <p class="muted small center">알림을 받으려면 토스 로그인이 필요해요. 로그인 정보는 알림을 보내는 데만 써요.</p>
+      <p class="muted small center">켜기를 누르면 토스 로그인과 알림 동의를 이어서 받아요. 로그인 정보는 알림을 보내는 데만 써요.</p>
+      <p class="muted small center build-tag">${esc(window.BUILD_TAG || '')} · ${why}</p>
     </div>`;
 }
 

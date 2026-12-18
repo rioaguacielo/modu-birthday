@@ -12,7 +12,8 @@ cpSync("vendor/korean-lunar-calendar.mjs", "dist/vendor/korean-lunar-calendar.mj
 
 // 설정: 웹 설정(Firebase·로그인 서버)에 토스용 설정을 덧붙이고, 카카오 공유 키는 뺀다
 const cfg = readFileSync("config.js", "utf8").replace(/window\.KAKAO_JS_KEY\s*=.*\n?/, "");
-writeFileSync("dist/config.js", cfg + "\n" + readFileSync("toss/config.js", "utf8"));
+const tag = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
+writeFileSync("dist/config.js", cfg + "\n" + readFileSync("toss/config.js", "utf8") + `\nwindow.BUILD_TAG = "${tag}";\n`);
 
 // index.html: 구글 애널리틱스와 서비스 워커(홈 화면 앱용)는 토스 안에서 쓰지 않아요
 let html = readFileSync("index.html", "utf8");
