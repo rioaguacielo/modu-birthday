@@ -3,6 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "build": "node build.mjs",
+    "toss": "node build.mjs && npx ait build"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "^3.13.0",
+    "firebase": "^10.12.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

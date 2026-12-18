@@ -40,7 +40,7 @@ window.addEventListener('appinstalled', () => {
   installPrompt = null;
   render();
 });
-const canShowInstall = () => !isStandalone() && (installPrompt || isIOS || isInApp);
+const canShowInstall = () => !window.TOSS_BUILD && !isStandalone() && (installPrompt || isIOS || isInApp);
 
 function installCard() {
   if (!canShowInstall()) return '';
@@ -80,7 +80,9 @@ async function onInstall() {
 }
 
 function adFooter() {
-  return `<p class="contact">제휴·광고 문의 <a href="${AD_MAILTO}">${AD_MAIL}</a></p>`;
+  const legal = `<p class="contact legal"><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a></p>`;
+  if (window.TOSS_BUILD) return legal;
+  return `<p class="contact">제휴·광고 문의 <a href="${AD_MAILTO}">${AD_MAIL}</a></p>${legal}`;
 }
 
 const view = document.getElementById('view');
@@ -196,6 +198,7 @@ function linkCard({ emoji, label, title, note = '', href }) {
 }
 
 function adBanner() {
+  if (window.TOSS_BUILD) return ''; // 토스 안에서는 샘플 광고를 보여 주지 않아요
   return `
     <div class="ads">
       <div class="ads-track" id="adsTrack">
@@ -1045,6 +1048,6 @@ window.addEventListener('hashchange', () => {
 });
 render();
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !window.TOSS_BUILD) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }

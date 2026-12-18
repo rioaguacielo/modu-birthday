@@ -375,6 +375,7 @@ details.all hr { border: 0; border-top: 2px dashed #E0C9A6; margin: 16px 0; }
 .b-kakao { background: #FEE500; color: #191919; }
 .b-naver { background: #03C75A; color: #fff; }
 .b-google { background: #fff; color: #3C4043; border: 1px solid #DADCE0; }
+.b-toss { background: #3182F6; color: #fff; }
 .b-compose { display: flex; flex-direction: column; gap: 10px; }
 .b-compose textarea { min-height: 84px; }
 .b-prompts { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; }
