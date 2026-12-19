@@ -19,6 +19,8 @@ writeFileSync("dist/config.js", cfg + "\n" + readFileSync("toss/config.js", "utf
 let html = readFileSync("index.html", "utf8");
 html = html.replace(/<!-- Google tag[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>\s*/i, "").replace(/<script async src="https:\/\/www\.googletagmanager\.com[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>\s*/i, "");
 html = html.replace('<script src="config.js"></script>', '<script src="config.js"></script>\n  <script src="vendor/toss.js"></script>');
+// 토스 내비게이션 바에 뒤로가기 버튼이 있으니 앱 자체 뒤로가기 버튼은 숨겨요 (검수 반려 사유)
+html = html.replace(/<html([^>]*)>/, '<html$1 class="toss">');
 writeFileSync("dist/index.html", html);
 
 await build({ entryPoints: ["toss/toss.js"], bundle: true, minify: true, format: "iife", target: "es2018", outfile: "dist/vendor/toss.js" });

@@ -57,6 +57,7 @@ body[data-screen="edit"] .wrap { padding-bottom: calc(env(safe-area-inset-bottom
 .head.sub { align-items: center; }
 .head.sub h1 { font-size: 20px; }
 .back { font-size: 32px; line-height: 1; width: 40px; height: 40px; }
+.toss .back { display: none; } /* 토스 앱에서는 내비게이션 바의 뒤로가기만 써요 */
 .icon-btn {
   width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: var(--on-primary);
   display: grid; place-items: center; font-size: 22px; font-weight: 700; flex-shrink: 0;
