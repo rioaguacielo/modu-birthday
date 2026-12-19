@@ -1,3 +1,16 @@
 node_modules/
 dist/
 *.ait
+
+# 비밀 값 — 절대 올리지 않기
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+mTLS_*.zip
+*token*.txt
