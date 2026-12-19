@@ -305,6 +305,10 @@ a.ad { text-decoration: none; }
 .tape-top { position: absolute; top: -10px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: var(--tape); transform: rotate(-3deg); }
 .fortune-head { display: flex; justify-content: space-between; align-items: center; }
 .fortune-score { font-family: var(--hand); font-size: 56px; line-height: 1.1; }
+.fortune.year { background: linear-gradient(135deg, #FFE1E1, #FFF1C9); }
+@media (prefers-color-scheme: dark) { .fortune.year { background: linear-gradient(135deg, var(--grad-b), var(--grad-a)); } }
+.year-word { font-family: var(--hand); font-size: 30px; padding: 10px 16px; border: 2px solid var(--accent); color: var(--accent); border-radius: 50%; transform: rotate(-8deg); }
+.fortune.year .btn { width: 100%; margin-top: 12px; }
 .fortune-score small { font-size: 24px; margin-left: 2px; }
 .fortune-stk .sticker { width: 84px; height: 84px; transform: rotate(8deg); }
 .fortune-line { font-family: var(--hand); font-size: 20px; line-height: 1.4; margin: 6px 0 12px; }

@@ -2,12 +2,12 @@
 import { daysTogether, dDayLabel, formatBirthday, formatSolarDate, KIND_KEYS, KINDS, kindInfo, kindOf, nextOccurrence, solarToLunar, sortByUpcoming, validateDate } from './lib/birthday.js';
 import { animalOf, birthSolarDate, daysAlive, SAME_BIRTHDAY_ESTIMATE, zodiacOf, zodiacOfBirthday } from './lib/fun.js';
 import { ANIMAL_INFO, animalCompat, BIRTH_FLOWERS, BIRTHSTONES, ELEMENT_INFO, ILGAN, ZODIAC_INFO, zodiacCompat } from './lib/fun-data.js';
-import { dailyFortune } from './lib/fortune.js';
+import { dailyFortune, yearFortune, newYearTarget } from './lib/fortune.js';
 import { BRANCHES, BRANCHES_HANJA, branchElement, elementCounts, sajuPillars, STEMS, STEMS_HANJA, stemElement } from './lib/saju.js';
 import * as store from './lib/store.js';
 import { roughly, sameBirthdateEstimate } from './lib/births.js';
 import * as notify from './lib/notify.js';
-import { shareApp, shareMyBirthday } from './lib/share.js';
+import { shareApp, shareMyBirthday, shareYear } from './lib/share.js';
 import { mountBoard, unmountBoard } from './lib/board.js';
 import { api as accountApi, login as accountLogin, loginCard, takeSocialReturn } from './lib/account.js';
 import { initSync, startSync, isLoading as syncLoading } from './lib/sync.js';
@@ -383,7 +383,9 @@ function homeScreen() {
       })}
       ${
         profile
-          ? linkCard({ emoji: stk('moon'), label: '오늘의 운세', title: `${dailyFortune(profile).score}점 · 별자리·사주 보기`, href: '#/fun' })
+          ? (newYearTarget()
+              ? linkCard({ emoji: stk('moon'), label: `${newYearTarget()}년 새해 운세`, title: `${yearFortune(profile, newYearTarget()).score}점 · 올해 키워드 보기`, href: '#/fun' })
+              : linkCard({ emoji: stk('moon'), label: '오늘의 운세', title: `${dailyFortune(profile).score}점 · 별자리·사주 보기`, href: '#/fun' }))
           : ''
       }
       ${linkCard({
@@ -954,6 +956,33 @@ function fortuneCard(p) {
     </section>`;
 }
 
+function yearCard(p) {
+  const y = newYearTarget();
+  if (!y) return '';
+  const f = yearFortune(p, y);
+  return `
+    <section class="card fortune year" id="year">
+      <span class="tape-top"></span>
+      <div class="fortune-head">
+        <div>
+          <p class="muted small">${y}년 새해 운세</p>
+          <p class="fortune-score">${f.score}<small>점</small></p>
+        </div>
+        <span class="year-word">${f.word}</span>
+      </div>
+      <p class="fortune-line">“${f.line}”</p>
+      <div class="fortune-parts">
+        ${f.parts.map((x) => `<span><b>${x.label}</b><i>${starsText(x.stars)}</i><em>${x.note}</em></span>`).join('')}
+      </div>
+      <div class="lucky">
+        <span>🍀 좋은 달 <b>${f.good.join('월, ')}월</b></span>
+        <span>⚠️ 조심할 달 <b>${f.care}월</b></span>
+      </div>
+      <p class="muted small fortune-why">생일과 ${y}년으로 정해지는 재미용 운세예요. 한 해 동안 같은 결과가 나와요.</p>
+      <button class="btn" data-action="share-year">📣 내 ${y}년 운세 자랑하기</button>
+    </section>`;
+}
+
 function zodiacDetail(name, mine = false) {
   const z = ZODIAC_INFO[name];
   return `
@@ -1098,6 +1127,7 @@ function funScreen() {
     eyebrow: '별자리 · 사주 · 운세 · 탄생석',
     title: '재미로 보는 내 생일',
     body: `
+      ${yearCard(p)}
       ${fortuneCard(p)}
       <section class="card">
         <p class="sec-title">${stk('moon')} 별자리</p>
@@ -1186,6 +1216,7 @@ view.addEventListener('click', (ev) => {
   const action = el.dataset.action;
   if (action === 'share-app') runShare(shareApp);
   else if (action === 'share-me') runShare(() => shareMyBirthday(store.getProfile()));
+  else if (action === 'share-year') runShare(() => { const y = newYearTarget() || new Date().getFullYear(); return shareYear(yearFortune(store.getProfile(), y)); });
   else if (action === 'back') goBack();
   else if (action === 'install') onInstall();
 });
