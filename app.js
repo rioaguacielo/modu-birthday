@@ -340,6 +340,7 @@ function homeScreen() {
       title: '나랑 생일 같은 사람,<br>여기 다 모였다',
       extra: `
         <ul class="points">
+          ${newYearTarget() ? `<li>✓ 🧧 ${newYearTarget()} 새해 운세</li>` : ''}
           <li>✓ 같은 생일끼리 “맞아맞아”</li>
           <li>✓ 사주·별자리·탄생화 보기</li>
           <li>✓ 친구가 몰래 찜하는 위시리스트</li>
@@ -373,6 +374,7 @@ function homeScreen() {
     header: todayHeader(now),
     body: `
       ${top}
+      ${newYearBanner(profile)}
       ${stats}
       ${linkCard({
         emoji: stk('friends'),
@@ -383,9 +385,7 @@ function homeScreen() {
       })}
       ${
         profile
-          ? (newYearTarget()
-              ? linkCard({ emoji: stk('moon'), label: `${newYearTarget()}년 새해 운세`, title: `${yearFortune(profile, newYearTarget()).score}점 · 올해 키워드 보기`, href: '#/fun' })
-              : linkCard({ emoji: stk('moon'), label: '오늘의 운세', title: `${dailyFortune(profile).score}점 · 별자리·사주 보기`, href: '#/fun' }))
+          ? linkCard({ emoji: stk('moon'), label: '오늘의 운세', title: `${dailyFortune(profile).score}점 · 별자리·사주 보기`, href: '#/fun' })
           : ''
       }
       ${linkCard({
@@ -956,31 +956,89 @@ function fortuneCard(p) {
     </section>`;
 }
 
+// ---------- 새해 운세 ----------
+const YEAR_GANJI = { 2027: '정미년 · 붉은 양의 해', 2028: '무신년 · 노란 원숭이의 해', 2026: '병오년 · 붉은 말의 해' };
+const yearOpenedKey = (y) => `modu.year.opened.${y}`;
+const yearOpened = (y) => { try { return localStorage.getItem(yearOpenedKey(y)) === '1'; } catch { return false; } };
+
+function newYearBanner(profile) {
+  const y = newYearTarget();
+  if (!y) return '';
+  const opened = profile && yearOpened(y);
+  const f = opened ? yearFortune(profile, y) : null;
+  const href = profile ? '#/fun' : '#/edit?me=1';
+  return `
+    <a class="ny-banner" href="${href}">
+      <span class="ny-spark" aria-hidden="true">✦</span><span class="ny-spark s2" aria-hidden="true">✦</span>
+      <span class="ny-pouch" aria-hidden="true">🧧</span>
+      <span class="ny-text">
+        <span class="ny-kicker">${YEAR_GANJI[y] || y + '년'}</span>
+        <b>${opened ? `내 ${y}년 운세 <em>${f.score}점</em> · “${f.word}”` : `${y} 새해 운세가 도착했어요!`}</b>
+        <span class="ny-sub">${opened ? '좋은 달·조심할 달 다시 보기' : profile ? '내 생일로 보는 한 해 운세, 지금 열어 보세요' : '생일만 넣으면 한 해 운세를 바로 알려 드려요'}</span>
+      </span>
+      <span class="ny-go">${opened ? '보기' : profile ? '열기' : '받기'}</span>
+    </a>`;
+}
+
 function yearCard(p) {
   const y = newYearTarget();
   if (!y) return '';
+  if (!yearOpened(y)) {
+    return `
+      <section class="card ny-seal" id="year">
+        <span class="ny-spark" aria-hidden="true">✦</span><span class="ny-spark s2" aria-hidden="true">✦</span><span class="ny-spark s3" aria-hidden="true">✦</span>
+        <p class="ny-kicker">${YEAR_GANJI[y] || ''}</p>
+        <p class="ny-title">${y} 새해 운세</p>
+        <button class="ny-open" data-action="open-year" aria-label="${y} 새해 운세 열기"><span>🧧</span></button>
+        <p class="ny-hint">복주머니를 눌러 열어 보세요</p>
+      </section>`;
+  }
   const f = yearFortune(p, y);
   return `
-    <section class="card fortune year" id="year">
-      <span class="tape-top"></span>
-      <div class="fortune-head">
+    <section class="card ny-card" id="year">
+      <div class="ny-top">
         <div>
-          <p class="muted small">${y}년 새해 운세</p>
-          <p class="fortune-score">${f.score}<small>점</small></p>
+          <p class="ny-kicker">${y}년 새해 운세</p><p class="ny-kicker">${YEAR_GANJI[y] || ''}</p>
+          <p class="ny-score"><span data-count="${f.score}">${f.score}</span><small>점</small></p>
         </div>
-        <span class="year-word">${f.word}</span>
+        <span class="ny-word">${f.word}</span>
       </div>
-      <p class="fortune-line">“${f.line}”</p>
-      <div class="fortune-parts">
-        ${f.parts.map((x) => `<span><b>${x.label}</b><i>${starsText(x.stars)}</i><em>${x.note}</em></span>`).join('')}
+      <p class="ny-line">“${f.line}”</p>
+      <div class="ny-parts">
+        ${f.parts.map((x) => `<div><b>${x.label}</b><i>${starsText(x.stars)}</i><em>${x.note}</em></div>`).join('')}
       </div>
-      <div class="lucky">
-        <span>🍀 좋은 달 <b>${f.good.join('월, ')}월</b></span>
-        <span>⚠️ 조심할 달 <b>${f.care}월</b></span>
+      <div class="ny-months">
+        <span>🍀 좋은 달<b>${f.good.join('월 · ')}월</b></span>
+        <span>⚠️ 조심할 달<b>${f.care}월</b></span>
       </div>
-      <p class="muted small fortune-why">생일과 ${y}년으로 정해지는 재미용 운세예요. 한 해 동안 같은 결과가 나와요.</p>
-      <button class="btn" data-action="share-year">📣 내 ${y}년 운세 자랑하기</button>
+      <button class="btn ny-share" data-action="share-year">📣 내 ${y}년 운세 자랑하기</button>
+      <p class="ny-why">생일과 ${y}년으로 정해지는 재미용 운세예요. 한 해 동안 같은 결과가 나와요.</p>
     </section>`;
+}
+
+function openYear() {
+  const y = newYearTarget();
+  if (!y) return;
+  const btn = document.querySelector('.ny-open');
+  if (btn) btn.classList.add('opening');
+  setTimeout(() => {
+    try { localStorage.setItem(yearOpenedKey(y), '1'); } catch {}
+    const card = document.getElementById('year');
+    if (!card) return;
+    card.outerHTML = yearCard(store.getProfile());
+    const fresh = document.getElementById('year');
+    fresh.classList.add('ny-reveal');
+    const num = fresh.querySelector('[data-count]');
+    const to = +num.dataset.count;
+    const t0 = performance.now();
+    const tick = (t) => { const k = Math.min(1, (t - t0) / 900); num.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    const conf = document.createElement('div');
+    conf.className = 'ny-confetti';
+    conf.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(Math.random() * 2 - 1) * 160}px;--y:${-60 - Math.random() * 160}px;--r:${Math.random() * 720}deg;--d:${i * 12}ms;background:${['#E63946', '#F2C94C', '#FFD98A', '#C2572B'][i % 4]}"></i>`).join('');
+    fresh.appendChild(conf);
+    setTimeout(() => conf.remove(), 1600);
+  }, 650);
 }
 
 function zodiacDetail(name, mine = false) {
@@ -1114,7 +1172,7 @@ function funScreen() {
     return screen({
       eyebrow: '별자리 · 사주 · 운세',
       title: '재미',
-      body: empty({ emoji: stk('moon'), title: '내 생일을 먼저 알려 주세요', desc: '별자리, 띠, 사주, 오늘의 운세를 알려 드려요.', action: '내 생일 등록하기', href: '#/edit?me=1' }),
+      body: empty({ emoji: stk('moon'), title: '내 생일을 먼저 알려 주세요', desc: newYearTarget() ? `${newYearTarget()} 새해 운세, 별자리, 띠, 사주를 알려 드려요.` : '별자리, 띠, 사주, 오늘의 운세를 알려 드려요.', action: '내 생일 등록하기', href: '#/edit?me=1' }),
     });
   }
   const solar = mySolar(p);
@@ -1216,6 +1274,7 @@ view.addEventListener('click', (ev) => {
   const action = el.dataset.action;
   if (action === 'share-app') runShare(shareApp);
   else if (action === 'share-me') runShare(() => shareMyBirthday(store.getProfile()));
+  else if (action === 'open-year') openYear();
   else if (action === 'share-year') runShare(() => { const y = newYearTarget() || new Date().getFullYear(); return shareYear(yearFortune(store.getProfile(), y)); });
   else if (action === 'back') goBack();
   else if (action === 'install') onInstall();

@@ -305,10 +305,6 @@ a.ad { text-decoration: none; }
 .tape-top { position: absolute; top: -10px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: var(--tape); transform: rotate(-3deg); }
 .fortune-head { display: flex; justify-content: space-between; align-items: center; }
 .fortune-score { font-family: var(--hand); font-size: 56px; line-height: 1.1; }
-.fortune.year { background: linear-gradient(135deg, #FFE1E1, #FFF1C9); }
-@media (prefers-color-scheme: dark) { .fortune.year { background: linear-gradient(135deg, var(--grad-b), var(--grad-a)); } }
-.year-word { font-family: var(--hand); font-size: 30px; padding: 10px 16px; border: 2px solid var(--accent); color: var(--accent); border-radius: 50%; transform: rotate(-8deg); }
-.fortune.year .btn { width: 100%; margin-top: 12px; }
 .fortune-score small { font-size: 24px; margin-left: 2px; }
 .fortune-stk .sticker { width: 84px; height: 84px; transform: rotate(8deg); }
 .fortune-line { font-family: var(--hand); font-size: 20px; line-height: 1.4; margin: 6px 0 12px; }
@@ -512,3 +508,56 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .fortune-why { margin-top: 10px; }
 .link-card .flex { min-width: 0; }
 .link-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 새해 운세 ---------- */
+.ny-banner { position: relative; display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 16px 14px; border-radius: 14px; color: #FFF6DE; text-decoration: none; overflow: hidden;
+  background: radial-gradient(120% 140% at 0% 0%, #E2483B 0%, #B0182A 55%, #7E0F22 100%); box-shadow: 0 6px 18px rgba(176, 24, 42, .35), inset 0 0 0 2px rgba(255, 214, 120, .55); }
+.ny-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 235, 180, .35) 50%, transparent 65%); transform: translateX(-100%); animation: ny-shine 3.2s ease-in-out infinite; }
+.ny-pouch { font-size: 44px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); animation: ny-wiggle 2.4s ease-in-out infinite; }
+.ny-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ny-text b { font-family: var(--hand); font-size: 23px; line-height: 1.2; color: #FFE7A6; }
+.ny-text b em { font-style: normal; color: #fff; }
+.ny-kicker { font-size: 12px; letter-spacing: .08em; color: #FFD98A; opacity: .95; margin: 0; }
+.ny-sub { font-size: 13px; color: #FFE9D2; }
+.ny-go { flex: none; background: #FFD15C; color: #7E0F22; font-weight: 800; border-radius: 99px; padding: 8px 14px; font-size: 14px; box-shadow: 0 2px 0 #C9962C; }
+.ny-spark { position: absolute; top: 10px; right: 70px; color: #FFE7A6; font-size: 14px; animation: ny-twinkle 1.8s ease-in-out infinite; }
+.ny-spark.s2 { top: auto; bottom: 10px; right: 24px; font-size: 10px; animation-delay: .6s; }
+.ny-spark.s3 { top: 40%; left: 18px; right: auto; font-size: 12px; animation-delay: 1.1s; }
+
+.ny-seal, .ny-card { position: relative; margin-top: 8px; color: #FFF3D6; border: 0; overflow: hidden;
+  background: radial-gradient(130% 120% at 50% 0%, #D8323A 0%, #A3172A 55%, #6E0C1E 100%); box-shadow: 0 8px 22px rgba(126, 15, 34, .35), inset 0 0 0 3px rgba(255, 214, 120, .6); }
+.ny-seal { text-align: center; padding: 26px 16px 22px; }
+.ny-title { font-family: var(--hand); font-size: 38px; color: #FFE7A6; margin: 4px 0 6px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.ny-open { border: 0; background: none; cursor: pointer; padding: 6px; }
+.ny-open span { display: inline-block; font-size: 96px; line-height: 1; filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); animation: ny-bounce 1.6s ease-in-out infinite; }
+.ny-open.opening span { animation: ny-pop .65s ease-in forwards; }
+.ny-hint { font-size: 14px; color: #FFE0B0; margin-top: 6px; }
+
+.ny-card { padding: 18px 16px 16px; }
+.ny-top { display: flex; justify-content: space-between; align-items: center; }
+.ny-score { font-family: var(--hand); font-size: 64px; line-height: 1; color: #FFE7A6; margin: 6px 0 0; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.ny-score small { font-size: 26px; margin-left: 2px; }
+.ny-word { flex: none; white-space: nowrap; font-family: var(--hand); font-size: 30px; color: #FFD15C; border: 3px double #FFD15C; border-radius: 50%; padding: 12px 16px; transform: rotate(-10deg); }
+.ny-line { font-family: var(--hand); font-size: 21px; line-height: 1.4; margin: 10px 0 12px; color: #fff; }
+.ny-parts { display: grid; gap: 8px; background: rgba(255, 246, 222, .1); border-radius: 10px; padding: 10px 12px; }
+.ny-parts div { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: baseline; }
+.ny-parts b { color: #FFE7A6; }
+.ny-parts i { font-style: normal; color: #FFD15C; letter-spacing: 1px; justify-self: end; }
+.ny-parts em { grid-column: 1 / -1; font-style: normal; font-size: 13px; color: #FFE9D2; }
+.ny-months { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.ny-months span { background: rgba(255, 246, 222, .12); border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #FFE9D2; display: flex; flex-direction: column; }
+.ny-months b { font-size: 18px; color: #fff; }
+.ny-share { width: 100%; background: #FFD15C; color: #7E0F22; border-color: #C9962C; }
+.ny-why { font-size: 12px; color: #FFD9B8; margin: 10px 0 0; text-align: center; }
+.ny-reveal { animation: ny-in .6s cubic-bezier(.2, 1.4, .4, 1); }
+.ny-confetti { position: absolute; left: 50%; top: 40%; pointer-events: none; }
+.ny-confetti i { position: absolute; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: ny-confetti 1.3s ease-out var(--d) forwards; }
+
+@keyframes ny-shine { 0%, 55% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+@keyframes ny-wiggle { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+@keyframes ny-twinkle { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.2); } }
+@keyframes ny-bounce { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(4deg); } }
+@keyframes ny-pop { 40% { transform: scale(1.25) rotate(-12deg); } 100% { transform: scale(.2) rotate(30deg); opacity: 0; } }
+@keyframes ny-in { from { transform: scale(.85); opacity: 0; } }
+@keyframes ny-confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .ny-banner::after, .ny-pouch, .ny-spark, .ny-open span, .ny-reveal, .ny-confetti i { animation: none !important; } }
