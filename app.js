@@ -771,7 +771,13 @@ function bindEdit(params) {
     if (isMe && fields.time?.value) input.time = fields.time.value;
     if (isMe) store.saveProfile(input);
     else if (id && existing) store.updateBirthday(id, input);
-    else store.addBirthday(input);
+    else {
+      store.addBirthday(input);
+      window.TOSS?.track?.('date_add', { kind: input.kind || 'birthday', shared: shared ? '1' : '0' });
+      // 날짜를 3개 이상 모은 사람에게 한 번만 리뷰 요청
+      if (store.getBirthdays().length >= 3) setTimeout(() => window.TOSS?.askReview?.('after_dates'), 1500);
+    }
+    if (isMe) window.TOSS?.track?.('profile_save', {});
     toast(shared ? `${name}님 생일을 내 목록에 저장했어요` : '저장했어요');
     if (shared) location.replace('#/list');
     else goBack();
@@ -907,6 +913,7 @@ function bindNotify() {
       if (r === 'agreementRejected') { toast('토스 알림 동의가 필요해요'); btn.disabled = false; step('켜기'); return; }
       saveSteps();
       notify.set({ on: true });
+      window.TOSS?.track?.('notify_on', {});
       toast('알림을 켰어요');
       render();
     } catch (e) {

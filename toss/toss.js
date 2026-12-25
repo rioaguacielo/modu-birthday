@@ -1,5 +1,5 @@
 // 토스 앱 기능 연결 (window.TOSS). 토스 밖에서는 inToss=false
-import { TossAuth, appLogin, Share, getTossShareLink, share, getOperationalEnvironment, Notification, requestNotificationAgreement } from "@apps-in-toss/web-framework";
+import { TossAuth, appLogin, Share, getTossShareLink, share, getOperationalEnvironment, Notification, requestNotificationAgreement, Analytics, Review } from "@apps-in-toss/web-framework";
 
 const inToss = (() => { try { return !!getOperationalEnvironment(); } catch (e) { return false; } })();
 
@@ -22,6 +22,21 @@ window.TOSS = {
         off = req({ options: { templateCode }, onEvent: (r) => { try { off(); } catch (e) {} ok(r && r.type); }, onError: (e) => { try { off(); } catch (x) {} fail(e); } });
       } catch (e) { fail(e); }
     });
+  },
+  // 핵심 지표용 이벤트 기록 (콘솔 > 이벤트에 쌓여요). 실패해도 앱은 그대로 돌아가요
+  track(name, params) {
+    if (!inToss) return;
+    try { Analytics.log({ log_name: name, log_type: "event", params: params || {} }).catch(() => {}); } catch (e) {}
+  },
+  // 리뷰 요청: 한 사람에게 한 번만
+  async askReview(key) {
+    if (!inToss) return;
+    try {
+      if (localStorage.getItem("toss_review_" + key)) return;
+      if (Review.request.isSupported && !Review.request.isSupported()) return;
+      localStorage.setItem("toss_review_" + key, "1");
+      await Review.request();
+    } catch (e) {}
   },
   async send(message) {
     try { return await Share.sendMessage({ message }); } catch (e) { return await share({ message }); }
